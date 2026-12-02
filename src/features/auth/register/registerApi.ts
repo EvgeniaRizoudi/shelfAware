@@ -1,20 +1,9 @@
 import { api } from "@/lib/api";
+import type { components } from "@/lib/api-types";
 
-export type Department = {
-    id: number;
-    name: string;
-    parentId: number | null;
-    roles: { id: number; name: string }[];
-    positions: { id: number; name: string }[];
-};
+export type Department = components["schemas"]["DepartmentResponseDto"];
 
-export type RegisterPayload = {
-    name: string;
-    email: string;
-    password: string;
-    positionIds: number[];
-    departmentRoles: { departmentId: number; roleId: number }[];
-};
+export type RegisterPayload = components["schemas"]["RegisterDto"];
 
 export async function fetchDepartments() {
     const { data } = await api.get<Department[]>("/api/departments");

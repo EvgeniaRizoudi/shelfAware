@@ -1,4 +1,5 @@
 import { api } from "@/lib/api";
+import type { components } from "@/lib/api-types";
 
 export async function login(payload: { email: string; password: string }) {
     const { data } = await api.post("/api/auth/login", payload);
@@ -17,19 +18,7 @@ export async function logout() {
     await api.post("/api/auth/logout");
 }
 
-export type CurrentUser = {
-    id: number;
-    email: string;
-    name: string;
-    departmentRoles: {
-        userId: number;
-        departmentId: number;
-        roleId: number;
-        department: { id: number; name: string; parentId: number | null };
-        role: { id: number; name: string };
-    }[];
-    positions: { id: number; name: string }[];
-};
+export type CurrentUser = components["schemas"]["CurrentUserDto"];
 
 export async function getCurrentUser() {
     const { data } = await api.get<CurrentUser>("/api/auth/current-user");
