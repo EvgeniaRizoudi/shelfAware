@@ -83,7 +83,7 @@ export function ProfileForm() {
         mode: "onTouched",
         defaultValues: { departmentIds: [], roleKeys: [], positionIds: [] },
         values: currentUser && {
-            name: currentUser.name,
+            name: currentUser.name ?? t("account.defaultName"),
             email: currentUser.email,
             departmentIds: departmentOptions.map((option) => option.value),
             roleKeys: roleOptions.map((option) => option.value),
