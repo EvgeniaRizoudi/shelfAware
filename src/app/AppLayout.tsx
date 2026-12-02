@@ -9,7 +9,7 @@ import {
     SidebarTrigger,
 } from "@/components/ui/sidebar";
 import logo from "@/assets/brand/shelf-aware-icon-light.svg";
-import { LayoutDashboardIcon, User } from "lucide-react";
+import { LayoutDashboardIcon, Users } from "lucide-react";
 import { ShelvingUnit } from "lucide-react";
 import { Truck } from "lucide-react";
 import { ReceiptText } from "lucide-react";
@@ -18,7 +18,7 @@ import { MessagesCircle } from "lucide-react";
 import { TranslationButtonGroup } from "@/components/TranslationButtonGroup";
 import { UserAccountButton } from "@/components/UserAccountButton";
 import { useCurrentUser } from "@/features/auth/useCurrentUser";
-import { hasRole, MANAGER_ROLES } from "@/lib/roles";
+import { hasRole, MANAGER_ROLES, USER_ADMIN_ROLES } from "@/lib/roles";
 
 export function AppLayout() {
     const { data: currentUser } = useCurrentUser();
@@ -29,6 +29,7 @@ export function AppLayout() {
         { to: "/orders", label: "Orders", icon: ReceiptText },
         { to: "/notifications", label: "Notifications", icon: Bell },
         { to: "/messages", label: "Messages", icon: MessagesCircle },
+        { to: "/users", label: "Users", icon: Users, roles: USER_ADMIN_ROLES },
     ];
 
     // the sieve: keep an item if it has no `roles` (everyone), or the user has one of its roles
@@ -72,9 +73,6 @@ export function AppLayout() {
                 </Sidebar>
 
                 <main className="relative isolate flex-1 overflow-hidden p-6">
-                    {/* soft colour blobs: top left and bottom right of the page, behind everything */}
-                    <div className="absolute -top-32 -left-32 -z-10 size-96 rounded-full bg-secondary blur-3xl" />
-                    <div className="absolute -right-32 -bottom-32 -z-10 size-96 rounded-full bg-primary/40 blur-3xl" />
                     <SidebarTrigger />
                     <Outlet />
                 </main>

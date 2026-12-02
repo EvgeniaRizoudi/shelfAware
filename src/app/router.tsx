@@ -8,14 +8,15 @@ import { NotificationsPage } from "../features/notifications/NotificationsPage";
 import { MessagesPage } from "../features/messages/MessagesPage";
 import { AuthLayout } from "./AuthLayout";
 import { LoginPage } from "../features/auth/login/LoginPage";
-import { RegisterPage } from "../features/auth/register/RegisterPage";
+import { RegisterPage } from "../features/users/register/RegisterPage";
+import { UsersPage } from "../features/users/UsersPage";
 import { ForgotPasswordPage } from "../features/auth/forgot-password/ForgotPasswordPage";
 import { PasswordResetPage } from "../features/auth/password-reset/PasswordResetPage";
 import { AccountPage } from "../features/account/AccountPage";
 import { NotFoundPage } from "../features/not-found/NotFoundPage";
 import { ProtectedRoute } from "../components/ProtectedRoute";
 import { RequireRole } from "../components/RequireRole";
-import { MANAGER_ROLES } from "../lib/roles";
+import { MANAGER_ROLES, USER_ADMIN_ROLES } from "../lib/roles";
 
 export const router = createBrowserRouter([
     {
@@ -34,6 +35,13 @@ export const router = createBrowserRouter([
                             { path: "stock", element: <StockPage /> },
                         ],
                     },
+                    {
+                        element: <RequireRole roles={USER_ADMIN_ROLES} />,
+                        children: [
+                            { path: "users", element: <UsersPage /> },
+                            { path: "users/register", element: <RegisterPage /> },
+                        ],
+                    },
                     { path: "orders", element: <OrdersPage /> },
                     { path: "notifications", element: <NotificationsPage /> },
                     { path: "messages", element: <MessagesPage /> },
@@ -46,7 +54,6 @@ export const router = createBrowserRouter([
         element: <AuthLayout />,
         children: [
             { path: "login", element: <LoginPage /> },
-            { path: "register", element: <RegisterPage /> },
             { path: "forgot-password", element: <ForgotPasswordPage /> },
             { path: "password-reset", element: <PasswordResetPage /> },
         ],

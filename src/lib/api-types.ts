@@ -168,33 +168,22 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
-        DepartmentDto: {
-            departmentId: number;
-            roleId: number;
-        };
         RegisterDto: {
             /** Format: email */
             email: string;
             password: string;
             name: string;
-            departmentRoles: components["schemas"]["DepartmentDto"][];
-            positionIds: number[];
-        };
-        DepartmentSummaryDto: {
-            id: number;
-            name: string;
-            parentId: number | null;
+            roleId: number;
+            departmentId?: number;
+            positionId: number;
         };
         RoleSummaryDto: {
             id: number;
             name: string;
         };
-        UserDepartmentRoleDto: {
-            userId: number;
-            departmentId: number;
-            roleId: number;
-            department: components["schemas"]["DepartmentSummaryDto"];
-            role: components["schemas"]["RoleSummaryDto"];
+        DepartmentSummaryDto: {
+            id: number;
+            name: string;
         };
         PositionSummaryDto: {
             id: number;
@@ -204,8 +193,9 @@ export interface components {
             id: number;
             email: string;
             name: string | null;
-            departmentRoles: components["schemas"]["UserDepartmentRoleDto"][];
-            positions: components["schemas"]["PositionSummaryDto"][];
+            role: components["schemas"]["RoleSummaryDto"];
+            department: components["schemas"]["DepartmentSummaryDto"] | null;
+            position: components["schemas"]["PositionSummaryDto"];
         };
         LoginDto: {
             /** Format: email */
@@ -223,20 +213,13 @@ export interface components {
         DepartmentResponseDto: {
             id: number;
             name: string;
-            parentId: number | null;
             positions: components["schemas"]["PositionSummaryDto"][];
-            roles: components["schemas"]["RoleSummaryDto"][];
         };
         PositionResponseDto: {
             id: number;
             name: string;
-            departments: components["schemas"]["DepartmentSummaryDto"][];
-            roles: components["schemas"]["RoleSummaryDto"][];
-        };
-        RoleResponseDto: {
-            id: number;
-            name: string;
-            departments: components["schemas"]["DepartmentSummaryDto"][];
+            departmentId: number | null;
+            roleId: number;
         };
         UpdateProfileDto: {
             password?: string;
@@ -427,7 +410,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["RoleResponseDto"][];
+                    "application/json": components["schemas"]["RoleSummaryDto"][];
                 };
             };
         };

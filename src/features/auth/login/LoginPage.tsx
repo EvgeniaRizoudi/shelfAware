@@ -25,7 +25,6 @@ export function LoginPage() {
     const loginTitle = t("auth.login.title");
     const emailLabel = t("auth.login.email");
     const passwordLabel = t("auth.login.password");
-    const goToRegisterLabel = t("auth.login.register");
     const submitButtonLabel = t("auth.login.submit");
     const {
         register,
@@ -83,12 +82,6 @@ export function LoginPage() {
                 className="text-sm text-foreground underline hover:text-primary "
             >
                 {forgotPasswordLabel}
-            </NavLink>
-            <NavLink
-                to="/register"
-                className="text-sm text-foreground underline hover:text-primary "
-            >
-                {goToRegisterLabel}
             </NavLink>
         </form>
     );

@@ -4,12 +4,11 @@ import { Button } from "@/components/ui/button";
 import { PasswordInputField } from "@/components/PasswordInputField";
 import { InputField } from "@/components/InputField";
 import { PasswordStrengthMeter } from "@/components/PasswordStrengthMeter";
-import { MultiSelectField } from "@/components/MultiSelectField";
 import { newPasswordField, PASSWORD_MIN_LENGTH, requiredField } from "@/lib/validation";
 import { z } from "zod";
 import axios from "axios";
 import { toast } from "sonner";
-import { Controller, useForm, useWatch } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useCurrentUser } from "@/features/auth/useCurrentUser";
@@ -20,9 +19,6 @@ const updateSchema = z
         name: requiredField,
         email: z.string().optional(),
         password: newPasswordField.or(z.literal("")).optional(),
-        departmentIds: z.array(z.string()),
-        roleKeys: z.array(z.string()),
-        positionIds: z.array(z.string()),
         confirmPassword: z.string().optional(),
     })
     .refine((values) => (values.password ?? "") === (values.confirmPassword ?? ""), {
@@ -37,8 +33,6 @@ const fieldByApiKey = {
     name: "name",
     email: "email",
     password: "password",
-    positionIds: "positionIds",
-    departmentRoles: "roleKeys",
 } as const;
 
 export function ProfileForm() {
@@ -53,25 +47,9 @@ export function ProfileForm() {
     const positionsLabel = t("auth.update.positions");
     const departmentLabel = t("auth.update.department");
     const roleLabel = t("auth.update.roles");
-    const placeholder = t("auth.update.placeholder");
     const newPasswordLabel = t("auth.update.password");
     const confirmPasswordLabel = t("auth.update.confirmPassword");
     const submitButtonLabel = t("auth.update.submit");
-    const departmentRoles = currentUser?.departmentRoles ?? [];
-    const departmentOptions = departmentRoles
-        .filter(
-            (dr, index) =>
-                departmentRoles.findIndex((x) => x.departmentId === dr.departmentId) === index,
-        )
-        .map((dr) => ({ value: String(dr.departmentId), label: dr.department.name }));
-    const roleOptions = departmentRoles.map((dr) => ({
-        value: `${dr.departmentId}:${dr.roleId}`,
-        label: `${dr.role.name} (${dr.department.name})`,
-    }));
-    const positionOptions = (currentUser?.positions ?? []).map((position) => ({
-        value: String(position.id),
-        label: position.name,
-    }));
     const {
         register,
         handleSubmit,
@@ -81,13 +59,9 @@ export function ProfileForm() {
     } = useForm<updateValues>({
         resolver: zodResolver(updateSchema),
         mode: "onTouched",
-        defaultValues: { departmentIds: [], roleKeys: [], positionIds: [] },
         values: currentUser && {
             name: currentUser.name ?? t("account.defaultName"),
             email: currentUser.email,
-            departmentIds: departmentOptions.map((option) => option.value),
-            roleKeys: roleOptions.map((option) => option.value),
-            positionIds: positionOptions.map((option) => option.value),
         },
     });
     const password = useWatch({ control, name: "password" }) ?? "";
@@ -168,55 +142,28 @@ export function ProfileForm() {
                         {...register("email")}
                         error={errors.email?.message && t(errors.email.message)}
                     />
-                    <Controller
-                        control={control}
-                        name="departmentIds"
-                        render={({ field }) => (
-                            <MultiSelectField
-                                label={departmentLabel}
-                                id="departmentIds"
-                                options={departmentOptions}
-                                value={field.value}
-                                disabled
-                                onValueChange={field.onChange}
-                                placeholder={placeholder}
-                                error={
-                                    errors.departmentIds?.message && t(errors.departmentIds.message)
-                                }
-                            />
-                        )}
+                    {currentUser?.department && (
+                        <InputField
+                            label={departmentLabel}
+                            id="department"
+                            value={currentUser.department.name}
+                            readOnly
+                            disabled
+                        />
+                    )}
+                    <InputField
+                        label={roleLabel}
+                        id="role"
+                        value={currentUser ? t(`roles.${currentUser.role.name}`) : ""}
+                        readOnly
+                        disabled
                     />
-                    <Controller
-                        control={control}
-                        name="roleKeys"
-                        render={({ field }) => (
-                            <MultiSelectField
-                                label={roleLabel}
-                                id="roleKeys"
-                                options={roleOptions}
-                                value={field.value}
-                                onValueChange={field.onChange}
-                                disabled
-                                placeholder={placeholder}
-                                error={errors.roleKeys?.message && t(errors.roleKeys.message)}
-                            />
-                        )}
-                    />
-                    <Controller
-                        control={control}
-                        name="positionIds"
-                        render={({ field }) => (
-                            <MultiSelectField
-                                label={positionsLabel}
-                                id="positionIds"
-                                options={positionOptions}
-                                value={field.value}
-                                onValueChange={field.onChange}
-                                disabled
-                                placeholder={placeholder}
-                                error={errors.positionIds?.message && t(errors.positionIds.message)}
-                            />
-                        )}
+                    <InputField
+                        label={positionsLabel}
+                        id="position"
+                        value={currentUser?.position.name ?? ""}
+                        readOnly
+                        disabled
                     />
                 </div>
             </div>
