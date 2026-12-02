@@ -84,7 +84,8 @@
         }
     },
     "account": {
-        "title": "Account"
+        "title": "Account",
+        "defaultName": "User Profile"
     },
     "notFound": {
         "title": "Page not found",
