@@ -10,6 +10,7 @@ import {
 } from "@/components/ui/select";
 import { ClearButton } from "@/components/ClearButton";
 import { cn } from "@/lib/utils";
+import { useEffect } from "react";
 
 export type SelectOption = { value: string; label: string };
 export type SelectOptionGroup = { label: string; options: SelectOption[] };
@@ -47,6 +48,13 @@ export function SelectField({
     error,
     disabled,
 }: SelectFieldProps) {
+    const allOptions = [...(options ?? []), ...(groups?.flatMap((group) => group.options) ?? [])];
+    const onlyValue = allOptions.length === 1 ? allOptions[0].value : undefined;
+
+    useEffect(() => {
+        if (onlyValue && !disabled && value !== onlyValue) onValueChange(onlyValue);
+    }, [onlyValue, disabled, value, onValueChange]);
+
     return (
         <Field data-invalid={!!error}>
             <FieldLabel htmlFor={id}>{label}</FieldLabel>
@@ -55,7 +63,10 @@ export function SelectField({
                     <SelectTrigger id={id} className="w-full" aria-invalid={!!error}>
                         <SelectValue placeholder={placeholder} />
                     </SelectTrigger>
-                    <SelectContent>
+                    <SelectContent
+                        position="popper"
+                        className="w-(--radix-select-trigger-width) rounded-lg border border-white/50 data-[side=bottom]:translate-y-0 data-[side=top]:translate-y-0 bg-transparent bg-linear-to-br from-white/60 to-white/30 shadow-[0_8px_32px_rgba(31,38,135,0.15)] ring-1 ring-white/30 backdrop-blur-2xl backdrop-saturate-150 ring-inset dark:border-white/10 dark:from-white/10 dark:to-white/0"
+                    >
                         {options?.map(renderOption)}
                         {groups?.map((group) => (
                             <SelectGroup key={group.label}>
@@ -65,7 +76,9 @@ export function SelectField({
                         ))}
                     </SelectContent>
                 </Select>
-                {value && !disabled && <ClearButton onClear={() => onValueChange("")} />}
+                {value && !disabled && !onlyValue && (
+                    <ClearButton onClear={() => onValueChange("")} />
+                )}
             </div>
             <FieldDescription
                 className={cn("min-h-4 text-xs leading-4", error && "text-destructive")}
