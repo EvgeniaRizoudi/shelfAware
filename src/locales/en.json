@@ -1,0 +1,122 @@
+{
+    "general": {
+        "translation": {
+            "el": "ΕΛ",
+            "en": "EN"
+        },
+        "goHome": "Go to Home page",
+        "loading": "Loading..."
+    },
+    "toasts": {
+        "loginSuccess": "Welcome back!",
+        "logoutSuccess": "You have been logged out",
+        "registerSuccess": "User created",
+        "updateSuccess": "Your account was updated",
+        "passwordResetSuccess": "Password changed. Log in with your new password"
+    },
+    "errors": {
+        "network": "Cannot reach the server. Check your connection",
+        "unauthorized": "Your session has expired. Please log in again",
+        "forbidden": "You don't have permission to do this",
+        "notFound": "The requested item was not found",
+        "validation": "Some fields are not valid",
+        "tooManyRequests": "Too many requests. Please wait a moment",
+        "server": "Something went wrong on the server. Please try again"
+    },
+    "auth": {
+        "tagline": "Nothing expires on your watch",
+        "logout": "Logout",
+        "login": {
+            "title": "Login",
+            "email": "Email",
+            "password": "Password",
+            "submit": "Login",
+            "forgotPassword": "Forgot password?"
+        },
+        "forgotPassword": {
+            "title": "Forgot password?",
+            "email": "Email",
+            "submit": "Send reset link",
+            "backToLogin": "Back to login",
+            "sent": "If this email is registered, we sent you a reset link"
+        },
+        "passwordReset": {
+            "title": "Reset password",
+            "newPassword": "New password",
+            "confirmNewPassword": "Confirm new password",
+            "submit": "Reset password",
+            "invalidToken": "This reset link is invalid or has expired"
+        },
+        "clear": "Clear",
+        "password": {
+            "show": "Show password",
+            "hide": "Hide password"
+        },
+        "register": {
+            "title": "New user",
+            "name": "Full Name",
+            "email": "Email",
+            "password": "Password",
+            "department": "Department",
+            "positions": "Position",
+            "roles": "Role",
+            "placeholder": "Select...",
+            "chooseDepartmentFirst": "Choose a department first",
+            "submit": "Register",
+            "chooseRoleFirst": "Choose a role first"
+        },
+        "update": {
+            "title": "Update Account",
+            "placeholder": "Select...",
+            "editable": "Personal details",
+            "viewOnly": "Work details",
+            "name": "Full Name",
+            "email": "Email",
+            "password": "Password",
+            "confirmPassword": "Confirm password",
+            "department": "Department",
+            "positions": "Position",
+            "roles": "Role",
+            "general": "General",
+            "submit": "Update"
+        }
+    },
+    "account": {
+        "title": "Account",
+        "defaultName": "User Profile"
+    },
+    "notFound": {
+        "title": "Page not found",
+        "message": "This page expired before anyone noticed. Relax, your stock didn't"
+    },
+    "validation": {
+        "required": "This field is required",
+        "email": "Please enter a valid email address",
+        "passwordsDontMatch": "Passwords do not match",
+        "invalid_credentials": "Wrong email or password",
+        "password": {
+            "minLength": "Password must be at least {{min}} characters long",
+            "maxLength": "Password cannot be longer than {{max}} characters",
+            "lowercase": "Password must contain at least one lowercase letter",
+            "uppercase": "Password must contain at least one uppercase letter",
+            "number": "Password must contain at least one number",
+            "symbol": "Password must contain at least one symbol"
+        },
+        "strength": {
+            "weak": "Weak",
+            "fair": "Fair",
+            "good": "Good",
+            "strong": "Strong"
+        }
+    },
+    "roles": {
+        "admin": "Admin",
+        "storekeeper": "Storekeeper",
+        "manager": "Manager",
+        "staff": "Staff"
+    },
+    "users": {
+        "title": "Users",
+        "add": "Add user"
+    }
+}

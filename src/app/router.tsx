@@ -1,0 +1,65 @@
+import { createBrowserRouter, Navigate } from "react-router";
+import { AppLayout } from "./AppLayout";
+import { DashboardPage } from "../features/dashboard/DashboardPage";
+import { SuppliersPage } from "../features/suppliers/SuppliersPage";
+import { StockPage } from "../features/stock/StockPage";
+import { OrdersPage } from "../features/orders/OrdersPage";
+import { NotificationsPage } from "../features/notifications/NotificationsPage";
+import { MessagesPage } from "../features/messages/MessagesPage";
+import { AuthLayout } from "./AuthLayout";
+import { LoginPage } from "../features/auth/login/LoginPage";
+import { RegisterPage } from "../features/users/register/RegisterPage";
+import { UsersPage } from "../features/users/UsersPage";
+import { ForgotPasswordPage } from "../features/auth/forgot-password/ForgotPasswordPage";
+import { PasswordResetPage } from "../features/auth/password-reset/PasswordResetPage";
+import { AccountPage } from "../features/account/AccountPage";
+import { NotFoundPage } from "../features/not-found/NotFoundPage";
+import { ProtectedRoute } from "../components/ProtectedRoute";
+import { RequireRole } from "../components/RequireRole";
+import { MANAGER_ROLES, USER_ADMIN_ROLES } from "../lib/roles";
+
+export const router = createBrowserRouter([
+    {
+        element: <ProtectedRoute />,
+        children: [
+            {
+                path: "/",
+                element: <AppLayout />,
+                children: [
+                    { index: true, element: <DashboardPage /> },
+                    { path: "dashboard", element: <Navigate to="/" /> },
+                    {
+                        element: <RequireRole roles={MANAGER_ROLES} />,
+                        children: [
+                            { path: "suppliers", element: <SuppliersPage /> },
+                            { path: "stock", element: <StockPage /> },
+                        ],
+                    },
+                    {
+                        element: <RequireRole roles={USER_ADMIN_ROLES} />,
+                        children: [
+                            { path: "users", element: <UsersPage /> },
+                            { path: "users/register", element: <RegisterPage /> },
+                        ],
+                    },
+                    { path: "orders", element: <OrdersPage /> },
+                    { path: "notifications", element: <NotificationsPage /> },
+                    { path: "messages", element: <MessagesPage /> },
+                    { path: "account", element: <AccountPage /> },
+                ],
+            },
+        ],
+    },
+    {
+        element: <AuthLayout />,
+        children: [
+            { path: "login", element: <LoginPage /> },
+            { path: "forgot-password", element: <ForgotPasswordPage /> },
+            { path: "password-reset", element: <PasswordResetPage /> },
+        ],
+    },
+    {
+        path: "*",
+        element: <NotFoundPage />,
+    },
+]);
