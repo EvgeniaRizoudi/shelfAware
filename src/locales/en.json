@@ -10,7 +10,7 @@
     "toasts": {
         "loginSuccess": "Welcome back!",
         "logoutSuccess": "You have been logged out",
-        "registerSuccess": "Account created. You can log in now",
+        "registerSuccess": "User created",
         "updateSuccess": "Your account was updated",
         "passwordResetSuccess": "Password changed. Log in with your new password"
     },
@@ -31,8 +31,7 @@
             "email": "Email",
             "password": "Password",
             "submit": "Login",
-            "forgotPassword": "Forgot password?",
-            "register": "New to the platform? Create an account"
+            "forgotPassword": "Forgot password?"
         },
         "forgotPassword": {
             "title": "Forgot password?",
@@ -54,18 +53,17 @@
             "hide": "Hide password"
         },
         "register": {
-            "title": "Create Account",
+            "title": "New user",
             "name": "Full Name",
             "email": "Email",
             "password": "Password",
             "department": "Department",
-            "positions": "Positions",
+            "positions": "Position",
             "roles": "Role",
             "placeholder": "Select...",
-            "general": "General",
             "chooseDepartmentFirst": "Choose a department first",
             "submit": "Register",
-            "alreadyUser": "Already a user? Login in"
+            "chooseRoleFirst": "Choose a role first"
         },
         "update": {
             "title": "Update Account",
@@ -77,7 +75,7 @@
             "password": "Password",
             "confirmPassword": "Confirm password",
             "department": "Department",
-            "positions": "Positions",
+            "positions": "Position",
             "roles": "Role",
             "general": "General",
             "submit": "Update"
@@ -110,5 +108,15 @@
             "good": "Good",
             "strong": "Strong"
         }
+    },
+    "roles": {
+        "admin": "Admin",
+        "storekeeper": "Storekeeper",
+        "manager": "Manager",
+        "staff": "Staff"
+    },
+    "users": {
+        "title": "Users",
+        "add": "Add user"
     }
 }
