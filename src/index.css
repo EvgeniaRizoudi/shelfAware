@@ -24,7 +24,7 @@
     --muted: oklch(0.924 0.023 75.9); /* #EFE4D5 */
     --muted-foreground: oklch(0.51 0.025 46.7); /* #73625A */
     --accent-foreground: oklch(0.446 0.093 23.3); /* Brick */
-    --destructive: oklch(0.501 0.182 28.8); /* #B4231B */
+    --destructive: #6A0316; /* Deep red */
     --input: oklch(0.865 0.033 74.8); /* #E0D0BB */
     --ring: oklch(0.642 0.073 58.1); /* #AF8260 Caramel */
     --chart-1: oklch(0.84 0.063 73.2); /* Sand */
@@ -43,9 +43,30 @@
     --sidebar-ring: oklch(0.84 0.063 73.2);
     --border: oklch(0.865 0.033 74.8); /* #E0D0BB */
     --accent: oklch(0.919 0.025 49.7); /* #F3E0D6 */
-    --success: oklch(0.501 0.182 128.8); /* #1B6B3A */
-    --warning: oklch(75.105% 0.14807 49.178); /* #B47B1B */
-    --error: oklch(0.501 0.182 28.8); /* #B4231B */
+    --success: #006732; /* Retro green */
+    --success-foreground: #E9E8CA; /* Soft pistachio */
+    --warning: #EF5F18; /* Orange */
+    --warning-foreground: #1A1210;
+    --error: #6A0316; /* Deep red */
+    --error-foreground: #E9E8CA; /* Soft pistachio */
+    --info: #A3C1E5; /* French blue */
+    --info-foreground: #261A66; /* Scarlet bikini */
+    --blue: #261A66; /* Scarlet bikini */
+}
+
+:root [data-sonner-toaster][data-sonner-theme] {
+    --success-bg: var(--success);
+    --success-border: var(--success);
+    --success-text: var(--success-foreground);
+    --warning-bg: var(--warning);
+    --warning-border: var(--warning);
+    --warning-text: var(--warning-foreground);
+    --error-bg: var(--error);
+    --error-border: var(--error);
+    --error-text: var(--error-foreground);
+    --info-bg: var(--info);
+    --info-border: var(--info);
+    --info-text: var(--info-foreground);
 }
 
 @theme inline {
@@ -69,8 +90,14 @@
     --color-border: var(--border);
     --color-destructive: var(--destructive);
     --color-success: var(--success);
+    --color-success-foreground: var(--success-foreground);
+    --color-warning-foreground: var(--warning-foreground);
+    --color-error-foreground: var(--error-foreground);
+    --color-blue: var(--blue);
     --color-warning: var(--warning);
     --color-error: var(--error);
+    --color-info: var(--info);
+    --color-info-foreground: var(--info-foreground);
     --color-accent-foreground: var(--accent-foreground);
     --color-accent: var(--accent);
     --color-muted-foreground: var(--muted-foreground);

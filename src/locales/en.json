@@ -12,7 +12,10 @@
         "logoutSuccess": "You have been logged out",
         "registerSuccess": "User created",
         "updateSuccess": "Your account was updated",
-        "passwordResetSuccess": "Password changed. Log in with your new password"
+        "passwordResetSuccess": "Password changed. Log in with your new password",
+        "userUpdated": "User updated",
+        "userDeactivated": "User deactivated",
+        "userActivated": "User activated"
     },
     "errors": {
         "network": "Cannot reach the server. Check your connection",
@@ -107,7 +110,9 @@
             "fair": "Fair",
             "good": "Good",
             "strong": "Strong"
-        }
+        },
+        "invalid_selection": "Please choose a valid option",
+        "account_deactivated": "This account has been deactivated"
     },
     "roles": {
         "admin": "Admin",
@@ -117,6 +122,27 @@
     },
     "users": {
         "title": "Users",
-        "add": "Add user"
+        "add": "Add user",
+        "search": "Search by name or email",
+        "allRoles": "All roles",
+        "empty": "No users found",
+        "columns": {
+            "name": "Name",
+            "email": "Email",
+            "role": "Role",
+            "department": "Department",
+            "position": "Position",
+            "status": "Status"
+        },
+        "status": {
+            "active": "Active",
+            "inactive": "Deactivated"
+        },
+        "edit": {
+            "title": "Edit user",
+            "save": "Save",
+            "deactivate": "Deactivate user",
+            "activate": "Activate user"
+        }
     }
 }

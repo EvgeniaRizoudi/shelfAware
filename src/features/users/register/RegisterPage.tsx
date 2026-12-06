@@ -11,7 +11,7 @@ import axios from "axios";
 import { toast } from "sonner";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "react-router";
 import { useCurrentUser } from "@/features/auth/useCurrentUser";
 import { fetchDepartments, fetchPositions, fetchRoles, registerUser } from "./registerApi";
@@ -41,6 +41,7 @@ const fieldByApiKey = {
 export function RegisterPage() {
     const { t } = useTranslation();
     const navigate = useNavigate();
+    const queryClient = useQueryClient();
     const { data: currentUser } = useCurrentUser();
     const registerTitle = t("auth.register.title");
     const nameLabel = t("auth.register.name");
@@ -86,6 +87,7 @@ export function RegisterPage() {
         mutationFn: registerUser,
         onSuccess: () => {
             toast.success(t("toasts.registerSuccess"));
+            queryClient.invalidateQueries({ queryKey: ["users"] });
             navigate("/users");
         },
         onError: (error) => {

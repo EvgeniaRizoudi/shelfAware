@@ -6,7 +6,7 @@ import { getPasswordStrength, passwordRules } from "@/lib/validation";
 const levels = [
     { label: "validation.strength.weak", color: "bg-error" },
     { label: "validation.strength.fair", color: "bg-warning" },
-    { label: "validation.strength.good", color: "bg-blue-600" },
+    { label: "validation.strength.good", color: "bg-blue" },
     { label: "validation.strength.strong", color: "bg-success" },
 ];
 
@@ -43,7 +43,7 @@ export function PasswordStrengthMeter({ password }: { password: string }) {
                             key={rule.key}
                             className={cn(
                                 "flex items-center gap-2",
-                                passed ? "text-green-600" : "text-muted-foreground",
+                                passed ? "text-success" : "text-muted-foreground",
                             )}
                         >
                             {passed ? <Check className="size-4" /> : <X className="size-4" />}
