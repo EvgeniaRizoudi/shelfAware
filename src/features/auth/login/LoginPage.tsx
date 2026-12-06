@@ -46,9 +46,13 @@ export function LoginPage() {
         },
         onError: (error) => {
             if (axios.isAxiosError(error) && error.response?.status === 401) {
-                setError("email", { message: "validation.invalid_credentials" });
-                setError("password", { message: "validation.invalid_credentials" });
-                toast.error(t("validation.invalid_credentials"));
+                const message =
+                    error.response.data?.message === "validation.account_deactivated"
+                        ? "validation.account_deactivated"
+                        : "validation.invalid_credentials";
+                setError("email", { message });
+                setError("password", { message });
+                toast.error(t(message));
             }
         },
     });
