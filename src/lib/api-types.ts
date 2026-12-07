@@ -244,6 +244,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/takes/areas": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["TakesController_findAreas"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/takes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["TakesController_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -344,8 +376,18 @@ export interface components {
             purchaseUnit: components["schemas"]["NamedDto"];
             packageQuantity: number;
             unit: string;
+            pieceWeight: number | null;
             available: number;
             isLow: boolean;
+        };
+        TakeLineDto: {
+            code: string;
+            amount: number;
+            /** @enum {string} */
+            measure: "unit" | "pieces";
+        };
+        CreateTakeDto: {
+            lines: components["schemas"]["TakeLineDto"][];
         };
     };
     responses: never;
@@ -671,6 +713,46 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["StorageAreaItemDto"][];
                 };
+            };
+        };
+    };
+    TakesController_findAreas: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StorageAreaDto"][];
+                };
+            };
+        };
+    };
+    TakesController_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateTakeDto"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

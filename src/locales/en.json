@@ -112,7 +112,10 @@
             "strong": "Strong"
         },
         "invalid_selection": "Please choose a valid option",
-        "account_deactivated": "This account has been deactivated"
+        "account_deactivated": "This account has been deactivated",
+        "positive_number": "Enter a number above zero",
+        "invalid_amount": "This amount is not valid",
+        "not_enough_stock": "Not enough in stock"
     },
     "roles": {
         "admin": "Admin",
@@ -160,5 +163,34 @@
         "allProducts": "All products",
         "allCategories": "All categories",
         "category": "Category"
+    },
+    "take": {
+        "title": "Take",
+        "rooms": "Storage rooms",
+        "search": "Search a product",
+        "added": "Added",
+        "receipt": "Receipt",
+        "emptyReceipt": "Open a room and search for what you are taking.",
+        "inStock": "In stock: {{amount}}",
+        "pieces": "pieces",
+        "amount": "Amount of {{name}}",
+        "less": "Less {{name}}",
+        "more": "More {{name}}",
+        "remove": "Remove {{name}}",
+        "review_one": "Review {{count}} product",
+        "review_other": "Review {{count}} products",
+        "saved": "Stock updated",
+        "summary": {
+            "title": "Check before confirming",
+            "description": "The stock goes down when you confirm.",
+            "confirm": "Confirm",
+            "back": "Back"
+        },
+        "errors": {
+            "amount": "Enter an amount",
+            "wholePieces": "Enter whole pieces",
+            "notEnough": "Only {{amount}} in stock",
+            "notSaved": "Not saved. Check the amounts and try again."
+        }
     }
 }
