@@ -144,5 +144,21 @@
             "deactivate": "Deactivate user",
             "activate": "Activate user"
         }
+    },
+    "storageAreas": {
+        "title": "Storage areas",
+        "productCount_one": "{{count}} product",
+        "productCount_other": "{{count}} products",
+        "search": "Search products",
+        "empty": "No products found",
+        "columns": {
+            "product": "Product",
+            "package": "Package",
+            "available": "Available"
+        },
+        "low": "Running low",
+        "allProducts": "All products",
+        "allCategories": "All categories",
+        "category": "Category"
     }
 }

@@ -144,5 +144,21 @@
             "deactivate": "Απενεργοποίηση χρήστη",
             "activate": "Ενεργοποίηση χρήστη"
         }
+    },
+    "storageAreas": {
+        "title": "Χώροι αποθήκευσης",
+        "productCount_one": "{{count}} προϊόν",
+        "productCount_other": "{{count}} προϊόντα",
+        "search": "Αναζήτηση προϊόντων",
+        "empty": "Δεν βρέθηκαν προϊόντα",
+        "columns": {
+            "product": "Προϊόν",
+            "package": "Συσκευασία",
+            "available": "Διαθέσιμο"
+        },
+        "low": "Τελειώνει",
+        "allProducts": "Όλα τα προϊόντα",
+        "allCategories": "Όλες οι κατηγορίες",
+        "category": "Κατηγορία"
     }
 }
