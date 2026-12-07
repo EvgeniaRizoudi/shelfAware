@@ -46,12 +46,19 @@
     --success: #006732; /* Retro green */
     --success-foreground: #E9E8CA; /* Soft pistachio */
     --warning: #EF5F18; /* Orange */
-    --warning-foreground: #1A1210;
+    --warning-foreground: #FFFFFF;
     --error: #6A0316; /* Deep red */
     --error-foreground: #E9E8CA; /* Soft pistachio */
     --info: #A3C1E5; /* French blue */
     --info-foreground: #261A66; /* Scarlet bikini */
     --blue: #261A66; /* Scarlet bikini */
+    --area-cold: #3D74AD;
+    --area-freeze: #5560C4;
+    --area-veg: #4A8636;
+    --area-pastry: #AE4F82;
+    --area-dry: #A26A1F;
+    --area-cellar: #8C3F55;
+    --area-chem: #5F6976;
 }
 
 :root [data-sonner-toaster][data-sonner-theme] {

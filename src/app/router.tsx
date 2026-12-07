@@ -17,6 +17,8 @@ import { NotFoundPage } from "../features/not-found/NotFoundPage";
 import { ProtectedRoute } from "../components/ProtectedRoute";
 import { RequireRole } from "../components/RequireRole";
 import { MANAGER_ROLES, USER_ADMIN_ROLES } from "../lib/roles";
+import { StorageAreasPage } from "../features/storage-areas/StorageAreasPage";
+import { StorageAreaPage } from "../features/storage-areas/StorageAreaPage";
 
 export const router = createBrowserRouter([
     {
@@ -42,6 +44,8 @@ export const router = createBrowserRouter([
                             { path: "users/register", element: <RegisterPage /> },
                         ],
                     },
+                    { path: "storage-areas", element: <StorageAreasPage /> },
+                    { path: "storage-areas/:code", element: <StorageAreaPage /> },
                     { path: "orders", element: <OrdersPage /> },
                     { path: "notifications", element: <NotificationsPage /> },
                     { path: "messages", element: <MessagesPage /> },
