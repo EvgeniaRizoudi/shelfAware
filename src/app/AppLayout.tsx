@@ -9,7 +9,7 @@ import {
     SidebarTrigger,
 } from "@/components/ui/sidebar";
 import logo from "@/assets/brand/shelf-aware-icon-light.svg";
-import { LayoutDashboardIcon, Users, Warehouse } from "lucide-react";
+import { LayoutDashboardIcon, PackageMinus, Users, Warehouse } from "lucide-react";
 import { ShelvingUnit } from "lucide-react";
 import { Truck } from "lucide-react";
 import { ReceiptText } from "lucide-react";
@@ -25,6 +25,7 @@ export function AppLayout() {
     const children = [
         { to: "/dashboard", label: "Dashboard", icon: LayoutDashboardIcon },
         { to: "/storage-areas", label: "Storage areas", icon: Warehouse },
+        { to: "/take", label: "Take", icon: PackageMinus },
         { to: "/stock", label: "Stock", icon: ShelvingUnit, roles: MANAGER_ROLES },
         { to: "/suppliers", label: "Suppliers", icon: Truck, roles: MANAGER_ROLES },
         { to: "/orders", label: "Orders", icon: ReceiptText },

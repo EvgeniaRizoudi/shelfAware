@@ -19,6 +19,9 @@ import { RequireRole } from "../components/RequireRole";
 import { MANAGER_ROLES, USER_ADMIN_ROLES } from "../lib/roles";
 import { StorageAreasPage } from "../features/storage-areas/StorageAreasPage";
 import { StorageAreaPage } from "../features/storage-areas/StorageAreaPage";
+import { TakeLayout } from "../features/take/TakeLayout";
+import { TakeAreasPage } from "../features/take/TakeAreasPage";
+import { TakeAreaPage } from "../features/take/TakeAreaPage";
 
 export const router = createBrowserRouter([
     {
@@ -46,6 +49,14 @@ export const router = createBrowserRouter([
                     },
                     { path: "storage-areas", element: <StorageAreasPage /> },
                     { path: "storage-areas/:code", element: <StorageAreaPage /> },
+                    {
+                        path: "take",
+                        element: <TakeLayout />,
+                        children: [
+                            { index: true, element: <TakeAreasPage /> },
+                            { path: ":code", element: <TakeAreaPage /> },
+                        ],
+                    },
                     { path: "orders", element: <OrdersPage /> },
                     { path: "notifications", element: <NotificationsPage /> },
                     { path: "messages", element: <MessagesPage /> },
