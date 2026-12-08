@@ -388,6 +388,22 @@ export interface paths {
         patch: operations["OrdersController_cancel"];
         trace?: never;
     };
+    "/api/orders/{id}/lines/{code}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["OrdersController_setBoughtElsewhere"];
+        trace?: never;
+    };
     "/api/orders/{id}/status": {
         parameters: {
             query?: never;
@@ -402,6 +418,70 @@ export interface paths {
         options?: never;
         head?: never;
         patch: operations["OrdersController_setStatus"];
+        trace?: never;
+    };
+    "/api/deliveries/barcodes/{code}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["DeliveriesController_findBarcode"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/deliveries/products": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["DeliveriesController_findProducts"];
+        put?: never;
+        post: operations["DeliveriesController_createProduct"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/deliveries/product-options": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["DeliveriesController_findOptions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/deliveries": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["DeliveriesController_save"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
 }
@@ -561,6 +641,9 @@ export interface components {
             department: string | null;
             place: components["schemas"]["PlaceDto"] | null;
             lineCount: number;
+            canReceive: boolean;
+            nextStatus: string | null;
+            availableStatuses: string[];
         };
         OrderDetailLineDto: {
             code: string;
@@ -572,6 +655,7 @@ export interface components {
             unit: string;
             quantity: number;
             receivedQuantity: number | null;
+            boughtElsewhere: boolean;
         };
         OrderDetailDto: {
             id: number;
@@ -583,9 +667,11 @@ export interface components {
             department: string | null;
             place: components["schemas"]["PlaceDto"] | null;
             lineCount: number;
+            canReceive: boolean;
+            nextStatus: string | null;
+            availableStatuses: string[];
             lines: components["schemas"]["OrderDetailLineDto"][];
             canEdit: boolean;
-            nextStatus: string | null;
         };
         OrderLineDto: {
             code: string;
@@ -595,6 +681,9 @@ export interface components {
         SaveOrderDto: {
             lines: components["schemas"]["OrderLineDto"][];
         };
+        SetBoughtElsewhereDto: {
+            boughtElsewhere: boolean;
+        };
         ReceivedLineDto: {
             code: string;
             quantity: number;
@@ -602,6 +691,61 @@ export interface components {
         SetOrderStatusDto: {
             status: string;
             received?: components["schemas"]["ReceivedLineDto"][];
+        };
+        ProductDto: {
+            code: string;
+            nameEn: string;
+            nameEl: string;
+            brand: string;
+            category: components["schemas"]["NamedDto"];
+            subcategory: components["schemas"]["NamedDto"];
+            purchaseUnit: components["schemas"]["PurchaseUnitDto"];
+            packageQuantity: number;
+            unit: string;
+        };
+        ScannedBarcodeDto: {
+            amount: number;
+            product: components["schemas"]["ProductDto"];
+        };
+        ChoiceDto: {
+            code: string;
+            nameEn: string;
+            nameEl: string;
+        };
+        CategoryChoiceDto: {
+            subcategories: components["schemas"]["ChoiceDto"][];
+            code: string;
+            nameEn: string;
+            nameEl: string;
+        };
+        ProductOptionsDto: {
+            categories: components["schemas"]["CategoryChoiceDto"][];
+            areas: components["schemas"]["ChoiceDto"][];
+            brands: components["schemas"]["ChoiceDto"][];
+            purchaseUnits: components["schemas"]["ChoiceDto"][];
+            units: components["schemas"]["ChoiceDto"][];
+        };
+        CreateProductDto: {
+            nameEl: string;
+            nameEn?: string;
+            subcategory: string;
+            area: string;
+            brand?: string;
+            newBrand?: string;
+            purchaseUnit: string;
+            packageQuantity: number;
+            unit: string;
+            lowStockLimit?: number;
+        };
+        DeliveryLineDto: {
+            barcode: string;
+            code: string;
+            amount: number;
+            count: number;
+        };
+        SaveDeliveryDto: {
+            orderId: number;
+            lines: components["schemas"]["DeliveryLineDto"][];
         };
     };
     responses: never;
@@ -1168,6 +1312,32 @@ export interface operations {
             };
         };
     };
+    OrdersController_setBoughtElsewhere: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetBoughtElsewhereDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderDetailDto"];
+                };
+            };
+        };
+    };
     OrdersController_setStatus: {
         parameters: {
             query?: never;
@@ -1190,6 +1360,109 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["OrderDetailDto"];
                 };
+            };
+        };
+    };
+    DeliveriesController_findBarcode: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScannedBarcodeDto"];
+                };
+            };
+        };
+    };
+    DeliveriesController_findProducts: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProductDto"][];
+                };
+            };
+        };
+    };
+    DeliveriesController_createProduct: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateProductDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProductDto"];
+                };
+            };
+        };
+    };
+    DeliveriesController_findOptions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProductOptionsDto"];
+                };
+            };
+        };
+    };
+    DeliveriesController_save: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveDeliveryDto"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

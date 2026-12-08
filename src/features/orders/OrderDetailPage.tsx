@@ -1,23 +1,24 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
-import { NavLink, useParams } from "react-router";
+import { NavLink, useLocation, useParams } from "react-router";
 import { toast } from "sonner";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, CircleCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import { QuantityStepper } from "@/components/QuantityStepper";
 import { localizedName } from "@/features/storage-areas/localizedName";
 import { isWholeQuantity } from "./cart";
-import { OrderStatusBadge } from "./OrderStatusBadge";
+import { OrderStatusReadOnly } from "./OrderStatusReadOnly";
 import {
     cancelOrder,
     fetchOrder,
+    setBoughtElsewhere,
     setOrderStatus,
+    STOCK_STATUSES,
     updateOrder,
     type OrderDetail,
 } from "./ordersApi";
-
-const STOCK_STATUSES = ["stored", "delivered"];
 
 export function OrderDetailPage() {
     const { t } = useTranslation();
@@ -46,10 +47,13 @@ export function OrderDetailPage() {
 
 function OrderView({ order }: { order: OrderDetail }) {
     const { t, i18n } = useTranslation();
+    // the table can ask to finish an order from any step
+    const asked: string | undefined = useLocation().state?.status;
+    const target = asked && order.availableStatuses.includes(asked) ? asked : order.nextStatus;
     const queryClient = useQueryClient();
     const [edited, setEdited] = useState<Record<string, string>>({});
 
-    const isCounting = !!order.nextStatus && STOCK_STATUSES.includes(order.nextStatus);
+    const isCounting = !!target && STOCK_STATUSES.includes(target);
     const hasInputs = order.canEdit || isCounting;
     const quantityOf = (code: string, ordered: number) => edited[code] ?? String(ordered);
     const lines = order.lines.map((line) => ({
@@ -78,7 +82,7 @@ function OrderView({ order }: { order: OrderDetail }) {
                 <h1>
                     {t("orders.order")} #{order.id}
                 </h1>
-                <OrderStatusBadge status={order.status} />
+                <OrderStatusReadOnly status={order.status} />
             </div>
             <p className="text-sm text-muted-foreground">
                 {order.requestedBy}
@@ -102,6 +106,30 @@ function OrderView({ order }: { order: OrderDetail }) {
                                     {localizedName(line.purchaseUnit, i18n.language)}{" "}
                                     {line.packageQuantity.toLocaleString(i18n.language)} {line.unit}
                                 </p>
+                                {order.canReceive ? (
+                                    <label className="flex min-h-11 items-center gap-2 text-sm">
+                                        <Checkbox
+                                            checked={line.boughtElsewhere}
+                                            disabled={mutation.isPending}
+                                            onCheckedChange={(checked) =>
+                                                mutation.mutate(() =>
+                                                    setBoughtElsewhere(
+                                                        order.id,
+                                                        line.code,
+                                                        checked === true,
+                                                    ),
+                                                )
+                                            }
+                                        />
+                                        {t("orders.boughtElsewhere")}
+                                    </label>
+                                ) : (
+                                    line.boughtElsewhere && (
+                                        <p className="text-sm font-medium">
+                                            {t("orders.boughtElsewhere")}
+                                        </p>
+                                    )
+                                )}
                             </div>
                             {hasInputs ? (
                                 <div className="flex items-center gap-2">
@@ -122,10 +150,15 @@ function OrderView({ order }: { order: OrderDetail }) {
                                     />
                                 </div>
                             ) : (
-                                <p className="font-semibold tabular-nums">
+                                <p className="flex items-center gap-2 font-semibold tabular-nums">
+                                    {!!line.receivedQuantity && (
+                                        <CircleCheck className="size-5 text-primary" aria-hidden />
+                                    )}
                                     {line.quantity}
                                     {line.receivedQuantity !== null &&
-                                        ` (${t("orders.arrived", { count: line.receivedQuantity })})`}
+                                        ` (${t("orders.arrived", {
+                                            count: Math.round(line.receivedQuantity * 100) / 100,
+                                        })})`}
                                 </p>
                             )}
                         </li>
@@ -136,6 +169,13 @@ function OrderView({ order }: { order: OrderDetail }) {
                 <p className="text-xs text-destructive">{t("orders.wholePackages")}</p>
             )}
             <div className="flex flex-wrap gap-2">
+                {order.canReceive && (
+                    <Button asChild variant="outline">
+                        <NavLink to={`/orders/${order.id}/delivery`}>
+                            {t("deliveries.scan")}
+                        </NavLink>
+                    </Button>
+                )}
                 {order.canEdit && (
                     <>
                         <Button
@@ -156,22 +196,18 @@ function OrderView({ order }: { order: OrderDetail }) {
                         </Button>
                     </>
                 )}
-                {order.nextStatus && (
+                {target && (
                     <Button
                         type="button"
                         disabled={mutation.isPending || (isCounting && !isValid)}
                         onClick={() =>
                             mutation.mutate(() =>
-                                setOrderStatus(
-                                    order.id,
-                                    order.nextStatus!,
-                                    isCounting ? lines : undefined,
-                                ),
+                                setOrderStatus(order.id, target!, isCounting ? lines : undefined),
                             )
                         }
                     >
                         {t("orders.markAs", {
-                            status: t(`orders.status.${order.nextStatus}`),
+                            status: t(`orders.status.${target}`),
                         })}
                     </Button>
                 )}

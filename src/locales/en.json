@@ -241,12 +241,61 @@
         "ordered_other": "{{count}} ordered",
         "arrived_one": "{{count}} arrived",
         "arrived_other": "{{count}} arrived",
-        "whichPlace": "Where is this order for?"
+        "whichPlace": "Where is this order for?",
+        "boughtElsewhere": "Not from the supplier, bought elsewhere"
     },
     "quantity": {
         "amount": "Amount of {{name}}",
         "less": "Less {{name}}",
         "more": "More {{name}}",
         "remove": "Remove {{name}}"
+    },
+    "deliveries": {
+        "title": "Receive delivery",
+        "scan": "Scan delivery",
+        "aim": "Point the camera at a barcode",
+        "noCamera": "The camera did not open. Allow camera access and use a secure (https) address.",
+        "stop": "Stop scanning",
+        "amount": "Amount in one scanned pack ({{unit}})",
+        "howMany": "How many",
+        "okNext": "OK, next",
+        "okDone": "OK, done",
+        "different": "Different product",
+        "pick": "Which product is barcode {{barcode}}?",
+        "newProduct": "New product",
+        "skip": "Scan something else",
+        "saveProduct": "Save product",
+        "back": "Back",
+        "productNotSaved": "The product was not saved. Check the fields.",
+        "empty": "Nothing scanned yet",
+        "scanMore": "Scan more",
+        "review": "Review",
+        "saved": "Delivery added to main storage",
+        "notSaved": "The delivery was not saved. Try again.",
+        "summary": {
+            "title": "Check the delivery",
+            "order": "Stock goes up and the order is marked as stored. Products you did not scan count as not arrived.",
+            "confirm": "Add to stock",
+            "scanned": "Scanned"
+        },
+        "fields": {
+            "nameEl": "Name in Greek",
+            "nameEn": "Name in English (optional)",
+            "category": "Category",
+            "subcategory": "Subcategory",
+            "area": "Stored in",
+            "brand": "Brand",
+            "newBrand": "Or a new brand",
+            "purchaseUnit": "Pack type",
+            "packageQuantity": "Amount in a pack",
+            "unit": "Unit",
+            "lowStockLimit": "Low-stock limit in packs (optional)"
+        },
+        "checked": "Received",
+        "waiting": "Not scanned yet"
+    },
+    "scroll": {
+        "top": "Scroll to top",
+        "bottom": "Scroll to bottom"
     }
 }

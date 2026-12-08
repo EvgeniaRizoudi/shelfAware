@@ -1,4 +1,5 @@
 import { NavLink, Outlet } from "react-router";
+import { ScrollButtons } from "@/components/ScrollButtons";
 import { LogoutButton } from "@/components/LogoutButton";
 import {
     SidebarProvider,
@@ -77,6 +78,7 @@ export function AppLayout() {
                 <main className="relative isolate flex-1 overflow-hidden p-6">
                     <SidebarTrigger />
                     <Outlet />
+                    <ScrollButtons />
                 </main>
             </SidebarProvider>
         </div>

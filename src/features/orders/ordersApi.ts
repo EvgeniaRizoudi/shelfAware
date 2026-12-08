@@ -7,6 +7,9 @@ export type OrderSummary = components["schemas"]["OrderSummaryDto"];
 export type OrderDetail = components["schemas"]["OrderDetailDto"];
 export type OrderLine = components["schemas"]["OrderLineDto"];
 
+// moving an order to one of these changes the stock
+export const STOCK_STATUSES = ["stored", "delivered"];
+
 export async function fetchOrderAreas() {
     const { data } = await api.get<OrderArea[]>("/api/orders/areas");
     return data;
@@ -46,6 +49,10 @@ export async function updateOrder(id: number, lines: OrderLine[]) {
 
 export async function cancelOrder(id: number) {
     await api.patch(`/api/orders/${id}/cancel`);
+}
+
+export async function setBoughtElsewhere(id: number, code: string, boughtElsewhere: boolean) {
+    await api.patch(`/api/orders/${id}/lines/${code}`, { boughtElsewhere });
 }
 
 export async function setOrderStatus(id: number, status: string, received?: OrderLine[]) {
