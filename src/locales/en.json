@@ -115,7 +115,8 @@
         "account_deactivated": "This account has been deactivated",
         "positive_number": "Enter a number above zero",
         "invalid_amount": "This amount is not valid",
-        "not_enough_stock": "Not enough in stock"
+        "not_enough_stock": "Not enough in stock",
+        "whole_number": "Enter a whole number"
     },
     "roles": {
         "admin": "Admin",
@@ -173,9 +174,6 @@
         "emptyReceipt": "Open a room and search for what you are taking.",
         "inStock": "In stock: {{amount}}",
         "pieces": "pieces",
-        "amount": "Amount of {{name}}",
-        "less": "Less {{name}}",
-        "more": "More {{name}}",
         "remove": "Remove {{name}}",
         "review_one": "Review {{count}} product",
         "review_other": "Review {{count}} products",
@@ -191,6 +189,64 @@
             "wholePieces": "Enter whole pieces",
             "notEnough": "Only {{amount}} in stock",
             "notSaved": "Not saved. Check the amounts and try again."
-        }
+        },
+        "whichShelf": "Which shelf are you taking from?"
+    },
+    "orders": {
+        "title": "Orders",
+        "order": "Order",
+        "new": "New order",
+        "receipt": "Receipt",
+        "emptyReceipt": "Open a room to see the suggestions.",
+        "noSuggestions": "No suggestions here. Search for what you need.",
+        "wholePackages": "Order whole packages",
+        "review_one": "Review {{count}} product",
+        "review_other": "Review {{count}} products",
+        "summary": {
+            "title": "Check before sending",
+            "description": "The order goes to the storekeeper.",
+            "confirm": "Send order",
+            "back": "Back"
+        },
+        "sent": "Order sent",
+        "updated": "Order updated",
+        "notSaved": "Not saved. Check the quantities and try again.",
+        "empty": "No orders yet",
+        "columns": {
+            "order": "Order",
+            "requestedBy": "Requested by",
+            "type": "Type",
+            "products": "Products",
+            "status": "Status"
+        },
+        "type": {
+            "purchase": "From supplier",
+            "transfer": "From main storage"
+        },
+        "status": {
+            "new": "New",
+            "read": "Read",
+            "handling": "Handling",
+            "sent_to_supplier": "Sent to supplier",
+            "received": "Received",
+            "stored": "Stored",
+            "delivered": "Delivered",
+            "cancelled": "Cancelled"
+        },
+        "markAs": "Mark as: {{status}}",
+        "save": "Save changes",
+        "cancel": "Cancel order",
+        "countHint": "Enter what really arrived, then confirm.",
+        "ordered_one": "{{count}} ordered",
+        "ordered_other": "{{count}} ordered",
+        "arrived_one": "{{count}} arrived",
+        "arrived_other": "{{count}} arrived",
+        "whichPlace": "Where is this order for?"
+    },
+    "quantity": {
+        "amount": "Amount of {{name}}",
+        "less": "Less {{name}}",
+        "more": "More {{name}}",
+        "remove": "Remove {{name}}"
     }
 }
