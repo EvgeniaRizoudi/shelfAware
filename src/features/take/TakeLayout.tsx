@@ -4,11 +4,12 @@ import { useTranslation } from "react-i18next";
 import { Outlet } from "react-router";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { SummarySheet } from "@/components/SummarySheet";
+import { receiptTitle } from "@/components/receiptTitle";
 import { localizedName } from "@/features/storage-areas/localizedName";
-import { groupByArea, lineError, newLine, type ReceiptLine } from "./receipt";
+import { groupByArea, keyOf, lineError, newLine, type ReceiptLine } from "./receipt";
 import { ReceiptLineRow } from "./ReceiptLineRow";
 import { createTake } from "./takeApi";
-import { TakeSummarySheet } from "./TakeSummarySheet";
 import type { TakeContext } from "./useTakeContext";
 
 export function TakeLayout() {
@@ -30,25 +31,29 @@ export function TakeLayout() {
         },
     });
 
+    const [places, setPlaces] = useState<Record<string, string>>({});
     const context: TakeContext = {
-        codes: lines.map((line) => line.item.code),
-        addItem: (item, area) => setLines((lines) => [...lines, newLine(item, area)]),
+        lines,
+        places,
+        choosePlace: (areaCode, place) => setPlaces((places) => ({ ...places, [areaCode]: place })),
+        addItem: (item, area, place) => setLines((lines) => [...lines, newLine(item, area, place)]),
     };
 
-    function changeLine(code: string, changes: Partial<ReceiptLine>) {
+    function changeLine(key: string, changes: Partial<ReceiptLine>) {
         setLines((lines) =>
-            lines.map((line) => (line.item.code === code ? { ...line, ...changes } : line)),
+            lines.map((line) => (keyOf(line) === key ? { ...line, ...changes } : line)),
         );
     }
 
-    function removeLine(code: string) {
-        setLines((lines) => lines.filter((line) => line.item.code !== code));
+    function removeLine(key: string) {
+        setLines((lines) => lines.filter((line) => keyOf(line) !== key));
     }
 
     function confirm() {
         mutation.mutate(
             lines.map((line) => ({
                 code: line.item.code,
+                place: line.place,
                 amount: Number(line.amount),
                 measure: line.measure,
             })),
@@ -67,18 +72,18 @@ export function TakeLayout() {
                 {lines.length === 0 && (
                     <p className="py-4 text-sm text-muted-foreground">{t("take.emptyReceipt")}</p>
                 )}
-                {groupByArea(lines).map(({ area, lines }) => (
-                    <section key={area.code}>
+                {groupByArea(lines).map(({ key, area, place, lines }) => (
+                    <section key={key}>
                         <h3 className="pt-2 text-sm font-bold text-muted-foreground">
-                            {localizedName(area, i18n.language)}
+                            {receiptTitle(area, place, i18n.language)}
                         </h3>
                         <ul>
                             {lines.map((line) => (
                                 <ReceiptLineRow
-                                    key={line.item.code}
+                                    key={keyOf(line)}
                                     line={line}
-                                    onChange={(changes) => changeLine(line.item.code, changes)}
-                                    onRemove={() => removeLine(line.item.code)}
+                                    onChange={(changes) => changeLine(keyOf(line), changes)}
+                                    onRemove={() => removeLine(keyOf(line))}
                                 />
                             ))}
                         </ul>
@@ -88,9 +93,23 @@ export function TakeLayout() {
                     {t("take.review", { count: lines.length })}
                 </Button>
             </aside>
-            <TakeSummarySheet
+            <SummarySheet
                 open={showSummary}
-                lines={lines}
+                title={t("take.summary.title")}
+                description={t("take.summary.description")}
+                confirmLabel={t("take.summary.confirm")}
+                backLabel={t("take.summary.back")}
+                groups={groupByArea(lines).map(({ key, area, place, lines }) => ({
+                    key,
+                    title: receiptTitle(area, place, i18n.language),
+                    rows: lines.map((line) => ({
+                        key: keyOf(line),
+                        name: localizedName(line.item, i18n.language),
+                        amount: `${Number(line.amount).toLocaleString(i18n.language)} ${
+                            line.measure === "pieces" ? t("take.pieces") : line.item.unit
+                        }`,
+                    })),
+                }))}
                 isSaving={mutation.isPending}
                 onConfirm={confirm}
                 onClose={() => setShowSummary(false)}

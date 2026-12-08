@@ -1,16 +1,22 @@
-import type { StorageArea, StorageAreaItem } from "@/features/storage-areas/storageAreasApi";
+import type { StorageAreaItem } from "@/features/storage-areas/storageAreasApi";
+import type { TakeArea } from "./takeApi";
 
 export type Measure = "unit" | "pieces";
 
 export type ReceiptLine = {
     item: StorageAreaItem;
-    area: StorageArea;
+    area: TakeArea;
+    place: string;
     measure: Measure;
     amount: string;
 };
 
-export function newLine(item: StorageAreaItem, area: StorageArea): ReceiptLine {
-    return { item, area, measure: item.pieceWeight ? "pieces" : "unit", amount: "" };
+export function keyOf(line: ReceiptLine) {
+    return `${line.item.code} ${line.place}`;
+}
+
+export function newLine(item: StorageAreaItem, area: TakeArea, place: string): ReceiptLine {
+    return { item, area, place, measure: item.pieceWeight ? "pieces" : "unit", amount: "" };
 }
 
 export function availableInUnit(item: StorageAreaItem) {
@@ -27,11 +33,15 @@ export function lineError(line: ReceiptLine) {
 }
 
 export function groupByArea(lines: ReceiptLine[]) {
-    const groups = new Map<string, { area: StorageArea; lines: ReceiptLine[] }>();
+    const groups = new Map<
+        string,
+        { key: string; area: TakeArea; place: string; lines: ReceiptLine[] }
+    >();
     for (const line of lines) {
-        const group = groups.get(line.area.code) ?? { area: line.area, lines: [] };
+        const key = `${line.area.code} ${line.place}`;
+        const group = groups.get(key) ?? { key, area: line.area, place: line.place, lines: [] };
         group.lines.push(line);
-        groups.set(line.area.code, group);
+        groups.set(key, group);
     }
     return [...groups.values()];
 }

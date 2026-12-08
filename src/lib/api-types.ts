@@ -260,6 +260,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/takes/areas/{code}/items": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["TakesController_findItems"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/takes": {
         parameters: {
             query?: never;
@@ -274,6 +290,118 @@ export interface paths {
         options?: never;
         head?: never;
         patch?: never;
+        trace?: never;
+    };
+    "/api/orders/areas": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["OrdersController_findAreas"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/orders/areas/{code}/suggestions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["OrdersController_suggest"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/orders/areas/{code}/items": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["OrdersController_search"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/orders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["OrdersController_findAll"];
+        put?: never;
+        post: operations["OrdersController_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/orders/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["OrdersController_findOne"];
+        put: operations["OrdersController_update"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/orders/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["OrdersController_cancel"];
+        trace?: never;
+    };
+    "/api/orders/{id}/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["OrdersController_setStatus"];
         trace?: never;
     };
 }
@@ -373,6 +501,7 @@ export interface components {
             nameEn: string;
             nameEl: string;
             category: components["schemas"]["NamedDto"];
+            subcategory: components["schemas"]["NamedDto"];
             purchaseUnit: components["schemas"]["NamedDto"];
             packageQuantity: number;
             unit: string;
@@ -380,14 +509,99 @@ export interface components {
             available: number;
             isLow: boolean;
         };
+        PlaceDto: {
+            code: string;
+            nameEn: string;
+            nameEl: string;
+        };
+        PlaceAreaDto: {
+            code: string;
+            nameEn: string;
+            nameEl: string;
+            temperatureGuidance: string;
+            itemCount: number;
+            places: components["schemas"]["PlaceDto"][];
+        };
         TakeLineDto: {
             code: string;
             amount: number;
             /** @enum {string} */
             measure: "unit" | "pieces";
+            place?: string;
         };
         CreateTakeDto: {
             lines: components["schemas"]["TakeLineDto"][];
+        };
+        PurchaseUnitDto: {
+            nameEn: string;
+            nameEl: string;
+            shortEn: string | null;
+            shortEl: string | null;
+        };
+        OrderItemDto: {
+            code: string;
+            nameEn: string;
+            nameEl: string;
+            category: components["schemas"]["NamedDto"];
+            subcategory: components["schemas"]["NamedDto"];
+            purchaseUnit: components["schemas"]["PurchaseUnitDto"];
+            packageQuantity: number;
+            unit: string;
+            available: number;
+            isLow: boolean;
+            quantity: number;
+        };
+        OrderSummaryDto: {
+            id: number;
+            type: string;
+            status: string;
+            /** Format: date-time */
+            createdAt: string;
+            requestedBy: string;
+            department: string | null;
+            place: components["schemas"]["PlaceDto"] | null;
+            lineCount: number;
+        };
+        OrderDetailLineDto: {
+            code: string;
+            nameEn: string;
+            nameEl: string;
+            area: components["schemas"]["NamedDto"];
+            purchaseUnit: components["schemas"]["PurchaseUnitDto"];
+            packageQuantity: number;
+            unit: string;
+            quantity: number;
+            receivedQuantity: number | null;
+        };
+        OrderDetailDto: {
+            id: number;
+            type: string;
+            status: string;
+            /** Format: date-time */
+            createdAt: string;
+            requestedBy: string;
+            department: string | null;
+            place: components["schemas"]["PlaceDto"] | null;
+            lineCount: number;
+            lines: components["schemas"]["OrderDetailLineDto"][];
+            canEdit: boolean;
+            nextStatus: string | null;
+        };
+        OrderLineDto: {
+            code: string;
+            quantity: number;
+            place?: string;
+        };
+        SaveOrderDto: {
+            lines: components["schemas"]["OrderLineDto"][];
+        };
+        ReceivedLineDto: {
+            code: string;
+            quantity: number;
+        };
+        SetOrderStatusDto: {
+            status: string;
+            received?: components["schemas"]["ReceivedLineDto"][];
         };
     };
     responses: never;
@@ -730,7 +944,30 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["StorageAreaDto"][];
+                    "application/json": components["schemas"]["PlaceAreaDto"][];
+                };
+            };
+        };
+    };
+    TakesController_findItems: {
+        parameters: {
+            query: {
+                place: string;
+            };
+            header?: never;
+            path: {
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StorageAreaItemDto"][];
                 };
             };
         };
@@ -753,6 +990,206 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    OrdersController_findAreas: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlaceAreaDto"][];
+                };
+            };
+        };
+    };
+    OrdersController_suggest: {
+        parameters: {
+            query?: {
+                place?: string;
+            };
+            header?: never;
+            path: {
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderItemDto"][];
+                };
+            };
+        };
+    };
+    OrdersController_search: {
+        parameters: {
+            query: {
+                place?: string;
+                search: unknown;
+            };
+            header?: never;
+            path: {
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderItemDto"][];
+                };
+            };
+        };
+    };
+    OrdersController_findAll: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderSummaryDto"][];
+                };
+            };
+        };
+    };
+    OrdersController_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveOrderDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderDetailDto"][];
+                };
+            };
+        };
+    };
+    OrdersController_findOne: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderDetailDto"];
+                };
+            };
+        };
+    };
+    OrdersController_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveOrderDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderDetailDto"];
+                };
+            };
+        };
+    };
+    OrdersController_cancel: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderDetailDto"];
+                };
+            };
+        };
+    };
+    OrdersController_setStatus: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetOrderStatusDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderDetailDto"];
+                };
             };
         };
     };

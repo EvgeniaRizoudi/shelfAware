@@ -4,6 +4,10 @@ import { DashboardPage } from "../features/dashboard/DashboardPage";
 import { SuppliersPage } from "../features/suppliers/SuppliersPage";
 import { StockPage } from "../features/stock/StockPage";
 import { OrdersPage } from "../features/orders/OrdersPage";
+import { OrderDetailPage } from "../features/orders/OrderDetailPage";
+import { NewOrderLayout } from "../features/orders/NewOrderLayout";
+import { NewOrderAreasPage } from "../features/orders/NewOrderAreasPage";
+import { NewOrderAreaPage } from "../features/orders/NewOrderAreaPage";
 import { NotificationsPage } from "../features/notifications/NotificationsPage";
 import { MessagesPage } from "../features/messages/MessagesPage";
 import { AuthLayout } from "./AuthLayout";
@@ -58,6 +62,15 @@ export const router = createBrowserRouter([
                         ],
                     },
                     { path: "orders", element: <OrdersPage /> },
+                    {
+                        path: "orders/new",
+                        element: <NewOrderLayout />,
+                        children: [
+                            { index: true, element: <NewOrderAreasPage /> },
+                            { path: ":code", element: <NewOrderAreaPage /> },
+                        ],
+                    },
+                    { path: "orders/:id", element: <OrderDetailPage /> },
                     { path: "notifications", element: <NotificationsPage /> },
                     { path: "messages", element: <MessagesPage /> },
                     { path: "account", element: <AccountPage /> },
