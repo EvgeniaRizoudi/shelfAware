@@ -1,3 +1,4 @@
+import { ScanBarcode } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { NavLink } from "react-router";
@@ -11,7 +12,7 @@ import {
     TableRow,
 } from "@/components/ui/table";
 import { localizedName } from "@/features/storage-areas/localizedName";
-import { OrderStatusBadge } from "./OrderStatusBadge";
+import { OrderStatusMenu } from "./OrderStatusMenu";
 import { fetchOrders } from "./ordersApi";
 
 export function OrdersPage() {
@@ -38,12 +39,15 @@ export function OrdersPage() {
                         <TableHead>{t("orders.columns.type")}</TableHead>
                         <TableHead className="text-right">{t("orders.columns.products")}</TableHead>
                         <TableHead>{t("orders.columns.status")}</TableHead>
+                        <TableHead>
+                            <span className="sr-only">{t("deliveries.scan")}</span>
+                        </TableHead>
                     </TableRow>
                 </TableHeader>
                 <TableBody>
                     {!isPending && orders.length === 0 && (
                         <TableRow>
-                            <TableCell colSpan={5} className="text-center text-muted-foreground">
+                            <TableCell colSpan={6} className="text-center text-muted-foreground">
                                 {t("orders.empty")}
                             </TableCell>
                         </TableRow>
@@ -71,7 +75,25 @@ export function OrdersPage() {
                                 {order.lineCount}
                             </TableCell>
                             <TableCell>
-                                <OrderStatusBadge status={order.status} />
+                                <OrderStatusMenu order={order} />
+                            </TableCell>
+                            <TableCell className="text-right">
+                                {order.canReceive && (
+                                    <Button
+                                        asChild
+                                        variant="outline"
+                                        size="icon"
+                                        className="size-11 rounded-full text-primary"
+                                    >
+                                        <NavLink
+                                            to={`/orders/${order.id}/delivery`}
+                                            aria-label={`${t("deliveries.scan")} #${order.id}`}
+                                            title={t("deliveries.scan")}
+                                        >
+                                            <ScanBarcode className="size-5" />
+                                        </NavLink>
+                                    </Button>
+                                )}
                             </TableCell>
                         </TableRow>
                     ))}

@@ -26,6 +26,9 @@ type SelectFieldProps = {
     hint?: string;
     error?: string;
     disabled?: boolean;
+    hideLabel?: boolean;
+    clearable?: boolean;
+    className?: string;
 };
 
 function renderOption(option: SelectOption) {
@@ -47,6 +50,9 @@ export function SelectField({
     hint,
     error,
     disabled,
+    hideLabel,
+    clearable = true,
+    className,
 }: SelectFieldProps) {
     const allOptions = [...(options ?? []), ...(groups?.flatMap((group) => group.options) ?? [])];
     const onlyValue = allOptions.length === 1 ? allOptions[0].value : undefined;
@@ -57,10 +63,16 @@ export function SelectField({
 
     return (
         <Field data-invalid={!!error}>
-            <FieldLabel htmlFor={id}>{label}</FieldLabel>
+            <FieldLabel htmlFor={id} className={cn(hideLabel && "sr-only")}>
+                {label}
+            </FieldLabel>
             <div className="relative">
                 <Select value={value} onValueChange={onValueChange} disabled={disabled}>
-                    <SelectTrigger id={id} className="w-full" aria-invalid={!!error}>
+                    <SelectTrigger
+                        id={id}
+                        className={cn("w-full", className)}
+                        aria-invalid={!!error}
+                    >
                         <SelectValue placeholder={placeholder} />
                     </SelectTrigger>
                     <SelectContent
@@ -76,15 +88,17 @@ export function SelectField({
                         ))}
                     </SelectContent>
                 </Select>
-                {value && !disabled && !onlyValue && (
+                {clearable && value && !disabled && !onlyValue && (
                     <ClearButton onClear={() => onValueChange("")} />
                 )}
             </div>
-            <FieldDescription
-                className={cn("min-h-4 text-xs leading-4", error && "text-destructive")}
-            >
-                {error || hint}
-            </FieldDescription>
+            {(!hideLabel || error || hint) && (
+                <FieldDescription
+                    className={cn("min-h-4 text-xs leading-4", error && "text-destructive")}
+                >
+                    {error || hint}
+                </FieldDescription>
+            )}
         </Field>
     );
 }
