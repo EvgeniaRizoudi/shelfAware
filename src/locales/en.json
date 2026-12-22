@@ -158,12 +158,14 @@
         "columns": {
             "product": "Product",
             "package": "Package",
-            "available": "Available"
+            "available": "Available",
+            "expiry": "Expiry date"
         },
         "low": "Running low",
         "allProducts": "All products",
         "allCategories": "All categories",
-        "category": "Category"
+        "category": "Category",
+        "expired": "Expired"
     },
     "take": {
         "title": "Take",
@@ -292,7 +294,10 @@
             "lowStockLimit": "Low-stock limit in packs (optional)"
         },
         "checked": "Received",
-        "waiting": "Not scanned yet"
+        "waiting": "Not scanned yet",
+        "expiry": "Expiry date",
+        "inDays": "+{{days}} days",
+        "expiresOn": "expires {{date}}"
     },
     "scroll": {
         "top": "Scroll to top",

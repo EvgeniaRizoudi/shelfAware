@@ -576,6 +576,11 @@ export interface components {
             nameEn: string;
             nameEl: string;
         };
+        BatchDto: {
+            expiresOn: string | null;
+            quantity: number;
+            isExpired: boolean;
+        };
         StorageAreaItemDto: {
             code: string;
             nameEn: string;
@@ -588,6 +593,7 @@ export interface components {
             pieceWeight: number | null;
             available: number;
             isLow: boolean;
+            batches: components["schemas"]["BatchDto"][];
         };
         PlaceDto: {
             code: string;
@@ -702,6 +708,7 @@ export interface components {
             purchaseUnit: components["schemas"]["PurchaseUnitDto"];
             packageQuantity: number;
             unit: string;
+            shelfLifeDays: number | null;
         };
         ScannedBarcodeDto: {
             amount: number;
@@ -742,6 +749,7 @@ export interface components {
             code: string;
             amount: number;
             count: number;
+            expiresOn?: string;
         };
         SaveDeliveryDto: {
             orderId: number;

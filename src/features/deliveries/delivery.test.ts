@@ -8,6 +8,10 @@ describe("addLine", () => {
         expect(addLine([line], { ...line, count: 3 })).toEqual([{ ...line, count: 5 }]);
     });
 
+    it("keeps different expiry dates apart", () => {
+        expect(addLine([line], { ...line, expiresOn: "2026-12-20" })).toHaveLength(2);
+    });
+
     it("keeps different barcodes apart", () => {
         expect(addLine([line], { ...line, barcode: "2" })).toHaveLength(2);
     });

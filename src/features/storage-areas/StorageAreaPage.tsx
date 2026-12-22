@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { NavLink, useParams } from "react-router";
@@ -6,18 +6,15 @@ import { ArrowLeft } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ButtonGroup } from "@/components/ui/button-group";
-import {
-    Table,
-    TableBody,
-    TableCell,
-    TableHead,
-    TableHeader,
-    TableRow,
-} from "@/components/ui/table";
+import { Table, TableBody, TableCell, TableHeader, TableRow } from "@/components/ui/table";
 import { InputField } from "@/components/InputField";
 import { MultiSelectField } from "@/components/MultiSelectField";
+import { SortableTableHead } from "@/components/SortableTableHead";
 import { getAreaStyle } from "./areaStyles";
-import { groupByCategory } from "./groupByCategory";
+import { getCategoryStyle } from "./categoryStyles";
+import { DEFAULT_SORT, nextSort, sortItems, type SortKey, type SortState } from "./sortItems";
+import { formatDate } from "@/lib/dates";
+import { cn } from "@/lib/utils";
 import { localizedName } from "./localizedName";
 import { fetchStorageAreaItems, fetchStorageAreas } from "./storageAreasApi";
 
@@ -28,8 +25,9 @@ export function StorageAreaPage() {
     const { code = "" } = useParams();
     const [searchInput, setSearchInput] = useState("");
     const [search, setSearch] = useState("");
-    const [onlyLow, setOnlyLow] = useState(false);
+    const [onlyLow, setOnlyLow] = useState(true);
     const [categories, setCategories] = useState<string[]>([]);
+    const [sort, setSort] = useState<SortState>(null);
 
     useEffect(() => {
         const timer = setTimeout(() => setSearch(searchInput.trim()), SEARCH_DELAY_MS);
@@ -47,20 +45,35 @@ export function StorageAreaPage() {
 
     const area = areas.find((area) => area.code === code);
     const { icon: Icon, color } = getAreaStyle(code);
-    const groups = groupByCategory(
-        onlyLow ? items.filter((item) => item.isLow) : items,
+    const shownItems = onlyLow ? items.filter((item) => item.isLow) : items;
+    const categoryOptions = [
+        ...new Map(shownItems.map((item) => [item.category.nameEn, item.category])).values(),
+    ]
+        .map((category) => {
+            const { icon: Icon, color } = getCategoryStyle(category.nameEn);
+            return {
+                value: category.nameEn,
+                icon: <Icon className="size-4 shrink-0" style={{ color }} />,
+                label: `${localizedName(category, i18n.language)} (${
+                    shownItems.filter((item) => item.category.nameEn === category.nameEn).length
+                })`,
+            };
+        })
+        .sort((a, b) => a.label.localeCompare(b.label, i18n.language));
+    const selectedCategories = categories.filter((key) =>
+        categoryOptions.some((option) => option.value === key),
+    );
+    const visibleItems = sortItems(
+        shownItems.filter(
+            (item) =>
+                selectedCategories.length === 0 ||
+                selectedCategories.includes(item.category.nameEn),
+        ),
+        sort,
         i18n.language,
     );
-    const selectedCategories = categories.filter((key) =>
-        groups.some((group) => group.key === key),
-    );
-    const visibleGroups = groups.filter(
-        (group) => selectedCategories.length === 0 || selectedCategories.includes(group.key),
-    );
-    const categoryOptions = groups.map((group) => ({
-        value: group.key,
-        label: `${group.name} (${group.items.length})`,
-    }));
+    const activeSort = sort ?? DEFAULT_SORT;
+    const directionOf = (key: SortKey) => (activeSort.key === key ? activeSort.direction : null);
 
     return (
         <div className="flex flex-col gap-4">
@@ -118,56 +131,117 @@ export function StorageAreaPage() {
                     />
                 </div>
             </div>
-            <Table>
+            <p className="flex items-center gap-2 text-sm text-muted-foreground">
+                <span className="size-5 rounded-full border-[3px] border-warning" />
+                {t("storageAreas.low")}
+            </p>
+            <Table className="table-fixed">
                 <TableHeader>
                     <TableRow>
-                        <TableHead>{t("storageAreas.columns.product")}</TableHead>
-                        <TableHead>{t("storageAreas.columns.package")}</TableHead>
-                        <TableHead className="text-right">
-                            {t("storageAreas.columns.available")}
-                        </TableHead>
-                        <TableHead />
+                        <SortableTableHead
+                            className="w-[28%]"
+                            label={t("storageAreas.columns.product")}
+                            direction={directionOf("product")}
+                            onSort={() => setSort(nextSort(sort, "product"))}
+                        />
+                        <SortableTableHead
+                            className="w-[24%] px-6"
+                            label={t("storageAreas.category")}
+                            direction={directionOf("category")}
+                            onSort={() => setSort(nextSort(sort, "category"))}
+                        />
+                        <SortableTableHead
+                            className="w-[14%] px-6"
+                            label={t("storageAreas.columns.package")}
+                            direction={directionOf("package")}
+                            onSort={() => setSort(nextSort(sort, "package"))}
+                        />
+                        <SortableTableHead
+                            className="w-[14%] px-6"
+                            label={t("storageAreas.columns.available")}
+                            direction={directionOf("available")}
+                            onSort={() => setSort(nextSort(sort, "available"))}
+                        />
+                        <SortableTableHead
+                            className="w-[20%] px-6"
+                            label={t("storageAreas.columns.expiry")}
+                            direction={directionOf("expiry")}
+                            onSort={() => setSort(nextSort(sort, "expiry"))}
+                        />
                     </TableRow>
                 </TableHeader>
                 <TableBody>
-                    {!isPending && groups.length === 0 && (
+                    {!isPending && visibleItems.length === 0 && (
                         <TableRow>
-                            <TableCell colSpan={4} className="text-center text-muted-foreground">
+                            <TableCell colSpan={5} className="text-center text-muted-foreground">
                                 {t("storageAreas.empty")}
                             </TableCell>
                         </TableRow>
                     )}
-                    {visibleGroups.map((group) => (
-                        <Fragment key={group.key}>
-                            <TableRow className="bg-muted hover:bg-muted">
-                                <TableCell colSpan={4} className="font-bold">
-                                    {group.name}
+                    {visibleItems.map((item) => {
+                        const { icon: CategoryIcon, color } = getCategoryStyle(
+                            item.category.nameEn,
+                        );
+                        const categoryName = localizedName(item.category, i18n.language);
+                        return (
+                            <TableRow key={item.code}>
+                                <TableCell className="font-medium">
+                                    {localizedName(item, i18n.language)}
+                                </TableCell>
+                                <TableCell className="px-6">
+                                    <Badge
+                                        variant="outline"
+                                        title={categoryName}
+                                        className="h-6 max-w-full border-transparent px-0 text-sm"
+                                    >
+                                        <CategoryIcon style={{ color }} />
+                                        <span className="truncate">{categoryName}</span>
+                                    </Badge>
+                                </TableCell>
+                                <TableCell className="px-6">
+                                    {localizedName(item.purchaseUnit, i18n.language)}{" "}
+                                    {item.packageQuantity.toLocaleString(i18n.language)} {item.unit}
+                                </TableCell>
+                                <TableCell className="px-6 font-semibold tabular-nums">
+                                    <span
+                                        className={cn(
+                                            "inline-flex h-9 min-w-9 items-center justify-center rounded-full border-[3px] border-transparent px-1.5",
+                                            item.isLow && "border-warning",
+                                        )}
+                                    >
+                                        {item.available.toLocaleString(i18n.language)}
+                                        {item.isLow && (
+                                            <span className="sr-only">
+                                                {" "}
+                                                ({t("storageAreas.low")})
+                                            </span>
+                                        )}
+                                    </span>
+                                </TableCell>
+                                <TableCell className="px-6 tabular-nums">
+                                    {item.batches.every((batch) => !batch.expiresOn) && "-"}
+                                    {item.batches.map(
+                                        (batch) =>
+                                            batch.expiresOn && (
+                                                <div
+                                                    key={batch.expiresOn}
+                                                    className="flex flex-wrap items-center gap-x-2"
+                                                >
+                                                    {batch.isExpired && (
+                                                        <Badge className="h-6 bg-[#C8102E] px-2.5 text-sm font-semibold text-white">
+                                                            {t("storageAreas.expired")}
+                                                        </Badge>
+                                                    )}
+                                                    {formatDate(batch.expiresOn, i18n.language)}
+                                                    {item.batches.length > 1 &&
+                                                        ` (${batch.quantity.toLocaleString(i18n.language)})`}
+                                                </div>
+                                            ),
+                                    )}
                                 </TableCell>
                             </TableRow>
-                            {group.items.map((item) => (
-                                <TableRow key={item.code}>
-                                    <TableCell className="font-medium">
-                                        {localizedName(item, i18n.language)}
-                                    </TableCell>
-                                    <TableCell>
-                                        {localizedName(item.purchaseUnit, i18n.language)}{" "}
-                                        {item.packageQuantity.toLocaleString(i18n.language)}{" "}
-                                        {item.unit}
-                                    </TableCell>
-                                    <TableCell className="text-right font-semibold tabular-nums">
-                                        {item.available.toLocaleString(i18n.language)}
-                                    </TableCell>
-                                    <TableCell className="text-right">
-                                        {item.isLow && (
-                                            <Badge className="h-6 bg-warning px-2.5 text-sm font-semibold text-warning-foreground">
-                                                {t("storageAreas.low")}
-                                            </Badge>
-                                        )}
-                                    </TableCell>
-                                </TableRow>
-                            ))}
-                        </Fragment>
-                    ))}
+                        );
+                    })}
                 </TableBody>
             </Table>
         </div>

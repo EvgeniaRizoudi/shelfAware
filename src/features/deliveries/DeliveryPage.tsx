@@ -7,19 +7,27 @@ import { toast } from "sonner";
 import { ProductSearch } from "@/components/ProductSearch";
 import { SummaryDialog } from "@/components/SummaryDialog";
 import { Button } from "@/components/ui/button";
+import { formatDate } from "@/lib/dates";
 import { localizedName } from "@/features/storage-areas/localizedName";
 import { BarcodeScanner } from "./BarcodeScanner";
 import { fetchBarcode, fetchProducts, saveDelivery, type Product } from "./deliveriesApi";
-import { addLine, type ScannedLine } from "./delivery";
+import { addLine, lineKey, type ScannedLine } from "./delivery";
+import { parseScan } from "./gs1";
 import { NewProductForm } from "./NewProductForm";
 import { OrderChecklist } from "./OrderChecklist";
 import { ScannedProductCard } from "./ScannedProductCard";
 
 type Step =
     | { name: "scan" }
-    | { name: "confirm"; barcode: string; product: Product; amount: number }
-    | { name: "pick"; barcode: string }
-    | { name: "create"; barcode: string }
+    | {
+          name: "confirm";
+          barcode: string;
+          product: Product;
+          amount: number;
+          expiresOn?: string;
+      }
+    | { name: "pick"; barcode: string; expiresOn?: string }
+    | { name: "create"; barcode: string; expiresOn?: string }
     | { name: "list" };
 
 export function DeliveryPage() {
@@ -38,30 +46,52 @@ export function DeliveryPage() {
 
     const back = `/orders/${id}`;
 
-    async function handleScan(barcode: string) {
+    async function handleScan(text: string) {
+        const { barcode, expiresOn } = parseScan(text);
         const scanned = lines.find((line) => line.barcode === barcode);
         try {
             const known = scanned ?? (await fetchBarcode(barcode));
             setStep(
                 known
-                    ? { name: "confirm", barcode, product: known.product, amount: known.amount }
-                    : { name: "pick", barcode },
+                    ? {
+                          name: "confirm",
+                          barcode,
+                          expiresOn,
+                          product: known.product,
+                          amount: known.amount,
+                      }
+                    : { name: "pick", barcode, expiresOn },
             );
         } catch {
             setStep({ name: "list" });
         }
     }
 
-    function choose(barcode: string, product: Product) {
-        setStep({ name: "confirm", barcode, product, amount: product.packageQuantity });
+    function choose(
+        { barcode, expiresOn }: { barcode: string; expiresOn?: string },
+        product: Product,
+    ) {
+        const amount = product.packageQuantity;
+        setStep({ name: "confirm", barcode, expiresOn, product, amount });
+    }
+
+    function add(
+        { barcode, product }: { barcode: string; product: Product },
+        amount: number,
+        count: number,
+        expiresOn?: string,
+    ) {
+        const line = { barcode, product, code: product.code, amount, count, expiresOn };
+        setLines((lines) => addLine(lines, line));
     }
 
     const mutation = useMutation({
         mutationFn: () =>
             saveDelivery(
                 Number(id),
-                lines.map(({ barcode, code, amount, count }) => ({
+                lines.map(({ barcode, code, amount, count, expiresOn }) => ({
                     barcode,
+                    expiresOn,
                     code,
                     amount,
                     count,
@@ -78,6 +108,11 @@ export function DeliveryPage() {
 
     const totalOf = (line: ScannedLine) =>
         `${line.count} × ${line.amount.toLocaleString(i18n.language)} ${line.product.unit}`;
+
+    const nameOf = (line: ScannedLine) => localizedName(line.product, i18n.language);
+    const expiryOf = (line: ScannedLine) =>
+        line.expiresOn &&
+        t("deliveries.expiresOn", { date: formatDate(line.expiresOn, i18n.language) });
 
     return (
         <div className="flex max-w-xl flex-col gap-4">
@@ -114,22 +149,17 @@ export function DeliveryPage() {
                     barcode={step.barcode}
                     product={step.product}
                     defaultAmount={step.amount}
-                    onNext={(amount, count) => {
-                        const { barcode, product } = step;
-                        setLines((lines) =>
-                            addLine(lines, { barcode, product, code: product.code, amount, count }),
-                        );
+                    scannedExpiry={step.expiresOn}
+                    onNext={(amount, count, expiresOn) => {
+                        add(step, amount, count, expiresOn);
                         setStep({ name: "scan" });
                     }}
-                    onDone={(amount, count) => {
-                        const { barcode, product } = step;
-                        setLines((lines) =>
-                            addLine(lines, { barcode, product, code: product.code, amount, count }),
-                        );
+                    onDone={(amount, count, expiresOn) => {
+                        add(step, amount, count, expiresOn);
                         setStep({ name: "list" });
                         setIsReviewing(true);
                     }}
-                    onDifferent={() => setStep({ name: "pick", barcode: step.barcode })}
+                    onDifferent={() => setStep({ ...step, name: "pick" })}
                 />
             )}
 
@@ -139,13 +169,13 @@ export function DeliveryPage() {
                     <ProductSearch
                         items={products}
                         addedCodes={[]}
-                        onPick={(product) => choose(step.barcode, product)}
+                        onPick={(product) => choose(step, product)}
                     />
                     <div className="flex flex-wrap gap-2">
                         <Button
                             type="button"
                             className="h-11"
-                            onClick={() => setStep({ name: "create", barcode: step.barcode })}
+                            onClick={() => setStep({ ...step, name: "create" })}
                         >
                             {t("deliveries.newProduct")}
                         </Button>
@@ -163,8 +193,8 @@ export function DeliveryPage() {
 
             {step.name === "create" && (
                 <NewProductForm
-                    onCreated={(product) => choose(step.barcode, product)}
-                    onBack={() => setStep({ name: "pick", barcode: step.barcode })}
+                    onCreated={(product) => choose(step, product)}
+                    onBack={() => setStep({ ...step, name: "pick" })}
                 />
             )}
 
@@ -176,13 +206,18 @@ export function DeliveryPage() {
                     {lines.length > 0 && (
                         <ul className="rounded-lg border bg-card px-4 shadow-sm">
                             {lines.map((line) => {
-                                const name = localizedName(line.product, i18n.language);
+                                const name = nameOf(line);
                                 return (
                                     <li
-                                        key={line.barcode}
+                                        key={lineKey(line)}
                                         className="flex items-center justify-between gap-3 border-b border-dashed py-2 last:border-b-0"
                                     >
-                                        <span className="font-medium">{name}</span>
+                                        <span className="font-medium">
+                                            {name}
+                                            <span className="block text-sm font-normal text-muted-foreground">
+                                                {expiryOf(line)}
+                                            </span>
+                                        </span>
                                         <span className="flex items-center gap-2 whitespace-nowrap tabular-nums">
                                             {totalOf(line)}
                                             <Button
@@ -239,8 +274,8 @@ export function DeliveryPage() {
                         key: "scanned",
                         title: t("deliveries.summary.scanned"),
                         rows: lines.map((line) => ({
-                            key: line.barcode,
-                            name: localizedName(line.product, i18n.language),
+                            key: lineKey(line),
+                            name: [nameOf(line), expiryOf(line)].filter(Boolean).join(" · "),
                             amount: totalOf(line),
                         })),
                     },
