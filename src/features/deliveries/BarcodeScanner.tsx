@@ -1,6 +1,25 @@
 import { useEffect, useRef, useState } from "react";
-import { BrowserMultiFormatOneDReader } from "@zxing/browser";
+import { BrowserMultiFormatReader } from "@zxing/browser";
+import { BarcodeFormat, DecodeHintType } from "@zxing/library";
 import { useTranslation } from "react-i18next";
+
+const HINTS = new Map<DecodeHintType, unknown>([
+    [DecodeHintType.ASSUME_GS1, true],
+    [
+        DecodeHintType.POSSIBLE_FORMATS,
+        [
+            BarcodeFormat.EAN_13,
+            BarcodeFormat.EAN_8,
+            BarcodeFormat.UPC_A,
+            BarcodeFormat.UPC_E,
+            BarcodeFormat.CODE_128,
+            BarcodeFormat.CODE_39,
+            BarcodeFormat.ITF,
+            BarcodeFormat.CODABAR,
+            BarcodeFormat.DATA_MATRIX,
+        ],
+    ],
+]);
 
 export function BarcodeScanner({ onScan }: { onScan: (barcode: string) => void }) {
     const { t } = useTranslation();
@@ -14,7 +33,7 @@ export function BarcodeScanner({ onScan }: { onScan: (barcode: string) => void }
 
     useEffect(() => {
         let isDone = false;
-        const started = new BrowserMultiFormatOneDReader().decodeFromConstraints(
+        const started = new BrowserMultiFormatReader(HINTS).decodeFromConstraints(
             { video: { facingMode: "environment" } },
             videoRef.current!,
             (result) => {

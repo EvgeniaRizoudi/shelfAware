@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { Field, FieldDescription, FieldLabel } from "@/components/ui/field";
 import {
     Select,
@@ -12,7 +13,7 @@ import { ClearButton } from "@/components/ClearButton";
 import { cn } from "@/lib/utils";
 import { useEffect } from "react";
 
-export type SelectOption = { value: string; label: string };
+export type SelectOption = { value: string; label: string; icon?: ReactNode };
 export type SelectOptionGroup = { label: string; options: SelectOption[] };
 
 type SelectFieldProps = {

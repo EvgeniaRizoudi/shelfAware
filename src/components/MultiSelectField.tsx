@@ -53,6 +53,7 @@ export function MultiSelectField({
                     checked={value.includes(option.value)}
                     onCheckedChange={(checked) => toggle(option.value, checked === true)}
                 />
+                {option.icon}
                 {option.label}
             </label>
         );
