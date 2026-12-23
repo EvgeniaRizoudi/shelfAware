@@ -31,7 +31,7 @@ export function OrdersPage() {
                     <NavLink to="/orders/new">{t("orders.new")}</NavLink>
                 </Button>
             </div>
-            <Table>
+            <Table className="table-cards">
                 <TableHeader>
                     <TableRow>
                         <TableHead>{t("orders.columns.order")}</TableHead>
@@ -54,7 +54,7 @@ export function OrdersPage() {
                     )}
                     {orders.map((order) => (
                         <TableRow key={order.id}>
-                            <TableCell>
+                            <TableCell data-label={t("orders.columns.order")}>
                                 <NavLink
                                     to={`/orders/${order.id}`}
                                     className="font-semibold text-primary underline-offset-4 hover:underline"
@@ -66,15 +66,20 @@ export function OrdersPage() {
                                     })}
                                 </NavLink>
                             </TableCell>
-                            <TableCell>
+                            <TableCell data-label={t("orders.columns.requestedBy")}>
                                 {order.requestedBy}
                                 {order.place && ` → ${localizedName(order.place, i18n.language)}`}
                             </TableCell>
-                            <TableCell>{t(`orders.type.${order.type}`)}</TableCell>
-                            <TableCell className="text-right tabular-nums">
+                            <TableCell data-label={t("orders.columns.type")}>
+                                {t(`orders.type.${order.type}`)}
+                            </TableCell>
+                            <TableCell
+                                data-label={t("orders.columns.products")}
+                                className="text-right tabular-nums"
+                            >
                                 {order.lineCount}
                             </TableCell>
-                            <TableCell>
+                            <TableCell data-label={t("orders.columns.status")}>
                                 <OrderStatusMenu order={order} />
                             </TableCell>
                             <TableCell className="text-right">

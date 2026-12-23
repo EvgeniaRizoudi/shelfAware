@@ -1,4 +1,5 @@
 import { ChevronDownIcon } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Field, FieldDescription, FieldLabel } from "@/components/ui/field";
@@ -32,10 +33,12 @@ export function MultiSelectField({
     error,
     disabled,
 }: MultiSelectFieldProps) {
+    const { t } = useTranslation();
     const allOptions = [...options, ...groups.flatMap((group) => group.options)];
     const selectedLabels = allOptions
         .filter((option) => value.includes(option.value))
         .map((option) => option.label);
+    const isAllSelected = allOptions.length > 0 && selectedLabels.length === allOptions.length;
 
     function toggle(optionValue: string, checked: boolean) {
         onValueChange(
@@ -74,12 +77,27 @@ export function MultiSelectField({
                             disabled={disabled}
                         >
                             <span className="truncate">
-                                {selectedLabels.length > 0 ? selectedLabels.join(", ") : placeholder}
+                                {selectedLabels.length > 0
+                                    ? selectedLabels.join(", ")
+                                    : placeholder}
                             </span>
                             <ChevronDownIcon className="size-4 text-muted-foreground" />
                         </Button>
                     </PopoverTrigger>
                     <PopoverContent className="max-h-72 w-(--radix-popover-trigger-width) overflow-y-auto p-2">
+                        <label className="flex cursor-pointer items-center gap-2 border-b px-2 py-1.5 text-sm font-semibold hover:bg-accent">
+                            <Checkbox
+                                checked={isAllSelected}
+                                onCheckedChange={(checked) =>
+                                    onValueChange(
+                                        checked === true
+                                            ? allOptions.map((option) => option.value)
+                                            : [],
+                                    )
+                                }
+                            />
+                            {t("general.selectAll")}
+                        </label>
                         {options.map(renderOption)}
                         {groups.map((group) => (
                             <div key={group.label}>

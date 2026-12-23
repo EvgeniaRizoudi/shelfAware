@@ -1,5 +1,6 @@
 {
     "general": {
+        "selectAll": "Select all",
         "translation": {
             "el": "ΕΛ",
             "en": "EN"
@@ -163,6 +164,7 @@
         },
         "low": "Running low",
         "allProducts": "All products",
+        "sortBy": "Sort by",
         "allCategories": "All categories",
         "category": "Category",
         "expired": "Expired"

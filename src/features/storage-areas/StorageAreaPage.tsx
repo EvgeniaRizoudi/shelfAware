@@ -9,10 +9,18 @@ import { ButtonGroup } from "@/components/ui/button-group";
 import { Table, TableBody, TableCell, TableHeader, TableRow } from "@/components/ui/table";
 import { InputField } from "@/components/InputField";
 import { MultiSelectField } from "@/components/MultiSelectField";
+import { SelectField } from "@/components/SelectField";
 import { SortableTableHead } from "@/components/SortableTableHead";
 import { getAreaStyle } from "./areaStyles";
 import { getCategoryStyle } from "./categoryStyles";
-import { DEFAULT_SORT, nextSort, sortItems, type SortKey, type SortState } from "./sortItems";
+import {
+    DEFAULT_SORT,
+    nextSort,
+    sortItems,
+    type SortDirection,
+    type SortKey,
+    type SortState,
+} from "./sortItems";
 import { formatDate } from "@/lib/dates";
 import { cn } from "@/lib/utils";
 import { localizedName } from "./localizedName";
@@ -73,6 +81,24 @@ export function StorageAreaPage() {
         i18n.language,
     );
     const activeSort = sort ?? DEFAULT_SORT;
+    const sortOptions = (
+        [
+            ["product", t("storageAreas.columns.product")],
+            ["category", t("storageAreas.category")],
+            ["package", t("storageAreas.columns.package")],
+            ["available", t("storageAreas.columns.available")],
+            ["expiry", t("storageAreas.columns.expiry")],
+        ] as const
+    ).flatMap(([key, label]) => [
+        { value: `${key} asc`, label: `${label} ↑` },
+        { value: `${key} desc`, label: `${label} ↓` },
+    ]);
+
+    function chooseSort(value: string) {
+        const [key, direction] = value.split(" ") as [SortKey, SortDirection];
+        setSort({ key, direction });
+    }
+
     const directionOf = (key: SortKey) => (activeSort.key === key ? activeSort.direction : null);
 
     return (
@@ -113,7 +139,7 @@ export function StorageAreaPage() {
                         {t("storageAreas.low")}
                     </Button>
                 </ButtonGroup>
-                <div className="grid w-full gap-x-4 sm:grid-cols-2 lg:max-w-2xl">
+                <div className="grid w-full grid-cols-1 gap-x-4 sm:grid-cols-2 lg:max-w-2xl">
                     <MultiSelectField
                         label={t("storageAreas.category")}
                         id="storage-category"
@@ -135,7 +161,18 @@ export function StorageAreaPage() {
                 <span className="size-5 rounded-full border-[3px] border-warning" />
                 {t("storageAreas.low")}
             </p>
-            <Table className="table-fixed">
+            {/* cards have no column headers to sort by */}
+            <div className="md:hidden">
+                <SelectField
+                    label={t("storageAreas.sortBy")}
+                    id="storage-sort"
+                    value={`${activeSort.key} ${activeSort.direction}`}
+                    onValueChange={chooseSort}
+                    options={sortOptions}
+                    clearable={false}
+                />
+            </div>
+            <Table className="table-cards table-fixed">
                 <TableHeader>
                     <TableRow>
                         <SortableTableHead
@@ -185,10 +222,13 @@ export function StorageAreaPage() {
                         const categoryName = localizedName(item.category, i18n.language);
                         return (
                             <TableRow key={item.code}>
-                                <TableCell className="font-medium">
+                                <TableCell
+                                    data-label={t("storageAreas.columns.product")}
+                                    className="font-medium"
+                                >
                                     {localizedName(item, i18n.language)}
                                 </TableCell>
-                                <TableCell className="px-6">
+                                <TableCell data-label={t("storageAreas.category")} className="px-6">
                                     <Badge
                                         variant="outline"
                                         title={categoryName}
@@ -198,11 +238,17 @@ export function StorageAreaPage() {
                                         <span className="truncate">{categoryName}</span>
                                     </Badge>
                                 </TableCell>
-                                <TableCell className="px-6">
+                                <TableCell
+                                    data-label={t("storageAreas.columns.package")}
+                                    className="px-6"
+                                >
                                     {localizedName(item.purchaseUnit, i18n.language)}{" "}
                                     {item.packageQuantity.toLocaleString(i18n.language)} {item.unit}
                                 </TableCell>
-                                <TableCell className="px-6 font-semibold tabular-nums">
+                                <TableCell
+                                    data-label={t("storageAreas.columns.available")}
+                                    className="px-6 font-semibold tabular-nums"
+                                >
                                     <span
                                         className={cn(
                                             "inline-flex h-9 min-w-9 items-center justify-center rounded-full border-[3px] border-transparent px-1.5",
@@ -218,26 +264,31 @@ export function StorageAreaPage() {
                                         )}
                                     </span>
                                 </TableCell>
-                                <TableCell className="px-6 tabular-nums">
-                                    {item.batches.every((batch) => !batch.expiresOn) && "-"}
-                                    {item.batches.map(
-                                        (batch) =>
-                                            batch.expiresOn && (
-                                                <div
-                                                    key={batch.expiresOn}
-                                                    className="flex flex-wrap items-center gap-x-2"
-                                                >
-                                                    {batch.isExpired && (
-                                                        <Badge className="h-6 bg-[#C8102E] px-2.5 text-sm font-semibold text-white">
-                                                            {t("storageAreas.expired")}
-                                                        </Badge>
-                                                    )}
-                                                    {formatDate(batch.expiresOn, i18n.language)}
-                                                    {item.batches.length > 1 &&
-                                                        ` (${batch.quantity.toLocaleString(i18n.language)})`}
-                                                </div>
-                                            ),
-                                    )}
+                                <TableCell
+                                    data-label={t("storageAreas.columns.expiry")}
+                                    className="px-6 tabular-nums"
+                                >
+                                    <div>
+                                        {item.batches.every((batch) => !batch.expiresOn) && "-"}
+                                        {item.batches.map(
+                                            (batch) =>
+                                                batch.expiresOn && (
+                                                    <div
+                                                        key={batch.expiresOn}
+                                                        className="flex flex-wrap items-center gap-x-2"
+                                                    >
+                                                        {batch.isExpired && (
+                                                            <Badge className="h-6 bg-[#C8102E] px-2.5 text-sm font-semibold text-white">
+                                                                {t("storageAreas.expired")}
+                                                            </Badge>
+                                                        )}
+                                                        {formatDate(batch.expiresOn, i18n.language)}
+                                                        {item.batches.length > 1 &&
+                                                            ` (${batch.quantity.toLocaleString(i18n.language)})`}
+                                                    </div>
+                                                ),
+                                        )}
+                                    </div>
                                 </TableCell>
                             </TableRow>
                         );
