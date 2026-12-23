@@ -9,7 +9,7 @@ import axios from "axios";
 import { toast } from "sonner";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { login } from "../authApi";
 
 const loginSchema = z.object({
@@ -22,6 +22,7 @@ type LoginValues = z.infer<typeof loginSchema>;
 export function LoginPage() {
     const { t } = useTranslation();
     const navigate = useNavigate();
+    const queryClient = useQueryClient();
     const loginTitle = t("auth.login.title");
     const emailLabel = t("auth.login.email");
     const passwordLabel = t("auth.login.password");
@@ -41,6 +42,7 @@ export function LoginPage() {
         mutationFn: login,
         onSuccess: () => {
             toast.success(t("toasts.loginSuccess"));
+            queryClient.clear(); // nothing from the previous account
             sessionStorage.setItem("showSplash", "1"); // ProtectedRoute plays the loader once
             navigate("/");
         },
