@@ -332,6 +332,7 @@
         "title": "Notifications",
         "empty": "No notifications yet",
         "today": "Today",
-        "runningLow": "{{name}} is running low"
+        "runningLow": "{{name}} is running low",
+        "inStorage": "App shows {{amount}} in storage ({{pack}})"
     }
 }

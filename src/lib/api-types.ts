@@ -830,6 +830,10 @@ export interface components {
             code: string;
             nameEn: string;
             nameEl: string;
+            storageQuantity: number;
+            purchaseUnit: components["schemas"]["PurchaseUnitDto"];
+            packageQuantity: number;
+            unit: string;
             userName: string | null;
             createdAt: string;
         };

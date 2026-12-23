@@ -43,6 +43,14 @@ export function NotificationsPage() {
                                     name: localizedName(notification, i18n.language),
                                 })}
                             </p>
+                            <p className="text-sm">
+                                {t("notifications.inStorage", {
+                                    amount: notification.storageQuantity.toLocaleString(
+                                        i18n.language,
+                                    ),
+                                    pack: `${localizedName(notification.purchaseUnit, i18n.language)} ${notification.packageQuantity.toLocaleString(i18n.language)} ${notification.unit}`,
+                                })}
+                            </p>
                             <p className="text-sm text-muted-foreground">
                                 {[notification.userName, when(notification.createdAt)]
                                     .filter(Boolean)
