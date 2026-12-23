@@ -176,23 +176,42 @@
         "emptyReceipt": "Open a room and search for what you are taking.",
         "inStock": "In stock: {{amount}}",
         "pieces": "pieces",
+        "removed": "Removed: {{name}}",
+        "undo": "Undo",
         "remove": "Remove {{name}}",
-        "review_one": "Review {{count}} product",
-        "review_other": "Review {{count}} products",
+        "confirm_one": "Confirm {{count}} product",
+        "confirm_other": "Confirm {{count}} products",
         "saved": "Stock updated",
-        "summary": {
-            "title": "Check before confirming",
-            "description": "The stock goes down when you confirm.",
-            "confirm": "Confirm",
-            "back": "Back"
-        },
         "errors": {
             "amount": "Enter an amount",
+            "wholePacks": "Enter whole packs",
             "wholePieces": "Enter whole pieces",
             "notEnough": "Only {{amount}} in stock",
             "notSaved": "Not saved. Check the amounts and try again."
         },
-        "whichShelf": "Which shelf are you taking from?"
+        "whichShelf": "Which shelf are you taking from?",
+        "otherAmount": "Other amount",
+        "wholePacks": "Whole packs",
+        "pack": {
+            "title_one": "Do you mean a whole pack?",
+            "title_other": "Do you mean {{count}} whole packs?",
+            "description_one": "{{amount}} of {{name}} is one pack. This is the pack barcode:",
+            "description_other": "{{amount}} of {{name}} is {{count}} packs. This is the pack barcode:",
+            "yes_one": "Yes, 1 pack",
+            "yes_other": "Yes, {{count}} packs",
+            "no": "No, {{amount}}"
+        },
+        "scan": {
+            "button": "Scan a pack",
+            "close": "Close camera",
+            "notHere": "This product is not on this shelf",
+            "unknown": "Unknown barcode. Search for the product instead.",
+            "typeLabel": "Barcode number",
+            "typeButton": "Add",
+            "added": "Added to the receipt: {{name}}",
+            "notInStock": "This product is not in stock",
+            "unknownInRooms": "Unknown barcode. Open a room and search for the product."
+        }
     },
     "orders": {
         "title": "Orders",

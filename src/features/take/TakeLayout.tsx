@@ -1,13 +1,22 @@
 import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
-import { Outlet } from "react-router";
+import { Outlet, useLocation } from "react-router";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { SummarySheet } from "@/components/SummarySheet";
 import { receiptTitle } from "@/components/receiptTitle";
 import { localizedName } from "@/features/storage-areas/localizedName";
-import { groupByArea, keyOf, lineError, newLine, type ReceiptLine } from "./receipt";
+import {
+    addToLine,
+    groupByArea,
+    keyOf,
+    lineError,
+    newLine,
+    packsInLine,
+    toTakeLine,
+    type ReceiptLine,
+} from "./receipt";
+import { PackQuestionDialog } from "./PackQuestionDialog";
 import { ReceiptLineRow } from "./ReceiptLineRow";
 import { createTake } from "./takeApi";
 import type { TakeContext } from "./useTakeContext";
@@ -16,17 +25,26 @@ export function TakeLayout() {
     const { t, i18n } = useTranslation();
     const queryClient = useQueryClient();
     const [lines, setLines] = useState<ReceiptLine[]>([]);
-    const [showSummary, setShowSummary] = useState(false);
+    const [removed, setRemoved] = useState<{ line: ReceiptLine; index: number; page: string }>();
+    const location = useLocation();
+    // amounts the user wants to keep as single ones
+    const [keptSingle, setKeptSingle] = useState<string[]>([]);
+    const singleKey = (line: ReceiptLine) => `${keyOf(line)} ${line.amount}`;
+    const packLine = lines.find(
+        (line) => packsInLine(line) && !lineError(line) && !keptSingle.includes(singleKey(line)),
+    );
+    // the undo is offered only until the next move
+    const undoable = removed?.page === location.key ? removed : undefined;
 
     const mutation = useMutation({
         mutationFn: createTake,
         onSuccess: () => {
             toast.success(t("take.saved"));
             setLines([]);
+            setKeptSingle([]);
         },
         onError: () => toast.error(t("take.errors.notSaved")),
         onSettled: () => {
-            setShowSummary(false);
             queryClient.invalidateQueries({ queryKey: ["storage-areas"] });
         },
     });
@@ -36,28 +54,38 @@ export function TakeLayout() {
         lines,
         places,
         choosePlace: (areaCode, place) => setPlaces((places) => ({ ...places, [areaCode]: place })),
-        addItem: (item, area, place) => setLines((lines) => [...lines, newLine(item, area, place)]),
+        addItem: (item, area, place, scan) => {
+            setRemoved(undefined);
+            setLines((lines) => {
+                const extra = newLine(item, area, place, scan);
+                const same = lines.find((line) => keyOf(line) === keyOf(extra));
+                if (!same) return [...lines, extra];
+                return lines.map((line) => (line === same ? addToLine(line, extra) : line));
+            });
+        },
     };
 
     function changeLine(key: string, changes: Partial<ReceiptLine>) {
+        setRemoved(undefined);
         setLines((lines) =>
             lines.map((line) => (keyOf(line) === key ? { ...line, ...changes } : line)),
         );
     }
 
     function removeLine(key: string) {
+        const index = lines.findIndex((line) => keyOf(line) === key);
+        setRemoved({ line: lines[index], index, page: location.key });
         setLines((lines) => lines.filter((line) => keyOf(line) !== key));
     }
 
+    function undoRemove({ line, index }: { line: ReceiptLine; index: number }) {
+        setRemoved(undefined);
+        setLines((lines) => [...lines.slice(0, index), line, ...lines.slice(index)]);
+    }
+
     function confirm() {
-        mutation.mutate(
-            lines.map((line) => ({
-                code: line.item.code,
-                place: line.place,
-                amount: Number(line.amount),
-                measure: line.measure,
-            })),
-        );
+        setRemoved(undefined);
+        mutation.mutate(lines.map(toTakeLine));
     }
 
     const isReady = lines.length > 0 && lines.every((line) => !lineError(line));
@@ -69,7 +97,7 @@ export function TakeLayout() {
                 <h2 className="border-b border-dashed pb-2 text-base font-bold">
                     {t("take.receipt")}
                 </h2>
-                {lines.length === 0 && (
+                {lines.length === 0 && !undoable && (
                     <p className="py-4 text-sm text-muted-foreground">{t("take.emptyReceipt")}</p>
                 )}
                 {groupByArea(lines).map(({ key, area, place, lines }) => (
@@ -89,31 +117,39 @@ export function TakeLayout() {
                         </ul>
                     </section>
                 ))}
-                <Button type="button" disabled={!isReady} onClick={() => setShowSummary(true)}>
-                    {t("take.review", { count: lines.length })}
+                {undoable && (
+                    <div role="status" className="flex items-center justify-between gap-2 py-2">
+                        <p className="text-sm text-muted-foreground">
+                            {t("take.removed", {
+                                name: localizedName(undoable.line.item, i18n.language),
+                            })}
+                        </p>
+                        <Button
+                            type="button"
+                            variant="outline"
+                            onClick={() => undoRemove(undoable)}
+                        >
+                            {t("take.undo")}
+                        </Button>
+                    </div>
+                )}
+                <Button type="button" disabled={!isReady || mutation.isPending} onClick={confirm}>
+                    {t("take.confirm", { count: lines.length })}
                 </Button>
             </aside>
-            <SummarySheet
-                open={showSummary}
-                title={t("take.summary.title")}
-                description={t("take.summary.description")}
-                confirmLabel={t("take.summary.confirm")}
-                backLabel={t("take.summary.back")}
-                groups={groupByArea(lines).map(({ key, area, place, lines }) => ({
-                    key,
-                    title: receiptTitle(area, place, i18n.language),
-                    rows: lines.map((line) => ({
-                        key: keyOf(line),
-                        name: localizedName(line.item, i18n.language),
-                        amount: `${Number(line.amount).toLocaleString(i18n.language)} ${
-                            line.measure === "pieces" ? t("take.pieces") : line.item.unit
-                        }`,
-                    })),
-                }))}
-                isSaving={mutation.isPending}
-                onConfirm={confirm}
-                onClose={() => setShowSummary(false)}
-            />
+            {packLine && (
+                <PackQuestionDialog
+                    line={packLine}
+                    packs={packsInLine(packLine)}
+                    onYes={() =>
+                        changeLine(keyOf(packLine), {
+                            measure: "packs",
+                            amount: String(packsInLine(packLine)),
+                        })
+                    }
+                    onNo={() => setKeptSingle((kept) => [...kept, singleKey(packLine)])}
+                />
+            )}
         </div>
     );
 }

@@ -276,6 +276,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/takes/barcodes/{code}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["TakesController_findBarcode"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/takes": {
         parameters: {
             query?: never;
@@ -589,6 +605,7 @@ export interface components {
             subcategory: components["schemas"]["NamedDto"];
             purchaseUnit: components["schemas"]["NamedDto"];
             packageQuantity: number;
+            packBarcode: string | null;
             unit: string;
             pieceWeight: number | null;
             available: number;
@@ -608,12 +625,18 @@ export interface components {
             itemCount: number;
             places: components["schemas"]["PlaceDto"][];
         };
+        ScannedTakeDto: {
+            code: string;
+            amount: number;
+            areaCode: string;
+        };
         TakeLineDto: {
             code: string;
             amount: number;
             /** @enum {string} */
             measure: "unit" | "pieces";
             place?: string;
+            expiresOn?: string;
         };
         CreateTakeDto: {
             lines: components["schemas"]["TakeLineDto"][];
@@ -1120,6 +1143,27 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["StorageAreaItemDto"][];
+                };
+            };
+        };
+    };
+    TakesController_findBarcode: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScannedTakeDto"];
                 };
             };
         };

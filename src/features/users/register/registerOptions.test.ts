@@ -12,6 +12,7 @@ const roles: Role[] = [
 const departments: Department[] = [
     { id: 1, name: "Kitchen", positions: [] },
     { id: 3, name: "Bar", positions: [] },
+    { id: 4, name: "Tavern", positions: [] },
 ];
 const positions: Position[] = [
     { id: 1, name: "Admin", departmentId: null, roleId: 1 },
@@ -44,8 +45,15 @@ describe("register options", () => {
     });
 
     it("gives a manager only their own department", () => {
-        expect(values(getDepartmentOptions(departments, admin))).toEqual(["1", "3"]);
+        expect(values(getDepartmentOptions(departments, admin))).toEqual(["1", "3", "4"]);
         expect(values(getDepartmentOptions(departments, kitchenManager))).toEqual(["1"]);
+    });
+
+    it("also gives a chef and a sous chef the Tavern department", () => {
+        for (const name of ["Chef", "Sous Chef"]) {
+            const chef = { ...kitchenManager, position: { id: 3, name } };
+            expect(values(getDepartmentOptions(departments, chef))).toEqual(["1", "4"]);
+        }
     });
 
     it("lists positions of the chosen department and role", () => {

@@ -1,12 +1,16 @@
+import { isAxiosError } from "axios";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { Navigate, NavLink, useParams } from "react-router";
 import { ArrowLeft } from "lucide-react";
+import { toast } from "sonner";
 import { PlaceChoice } from "@/components/PlaceChoice";
 import { ProductSearch } from "@/components/ProductSearch";
+import { parseScan } from "@/lib/gs1";
 import { getAreaStyle } from "@/features/storage-areas/areaStyles";
 import { localizedName } from "@/features/storage-areas/localizedName";
-import { fetchTakeAreas, fetchTakeItems } from "./takeApi";
+import { ScanProduct } from "./ScanProduct";
+import { fetchTakeAreas, fetchTakeBarcode, fetchTakeItems } from "./takeApi";
 import { useTakeContext } from "./useTakeContext";
 
 export function TakeAreaPage() {
@@ -30,6 +34,24 @@ export function TakeAreaPage() {
 
     const { icon: Icon, color } = getAreaStyle(code);
 
+    async function handleScan(text: string) {
+        const { barcode, expiresOn } = parseScan(text);
+        try {
+            const scanned = await fetchTakeBarcode(barcode);
+            const item = items.find((item) => item.code === scanned.code);
+            if (!item || !place) {
+                toast.error(t("take.scan.notHere"));
+                return;
+            }
+            addItem(item, area!, place, { amount: scanned.amount, expiresOn });
+        } catch (error) {
+            // other failures already get their message from the api client
+            if (isAxiosError(error) && error.response?.status === 404) {
+                toast.error(t("take.scan.unknown"));
+            }
+        }
+    }
+
     return (
         <div className="flex flex-col gap-4">
             <NavLink
@@ -52,6 +74,7 @@ export function TakeAreaPage() {
                     onChange={(place) => choosePlace(code, place)}
                 />
             )}
+            {place && <ScanProduct onScan={handleScan} />}
             {place && (
                 <ProductSearch
                     key={`${code} ${place}`}
