@@ -73,10 +73,10 @@ export function UsersPage() {
                     value={roleId}
                     onValueChange={setRoleId}
                     options={roleOptions}
-                    placeholder={t("users.allRoles")}
+                    allLabel={t("users.allRoles")}
                 />
             </div>
-            <Table>
+            <Table className="table-cards">
                 <TableHeader>
                     <TableRow>
                         <TableHead>{t("users.columns.name")}</TableHead>
@@ -106,12 +106,25 @@ export function UsersPage() {
                                 )}
                                 onClick={editable ? () => setSelectedUser(user) : undefined}
                             >
-                                <TableCell className="font-medium">{user.name}</TableCell>
-                                <TableCell>{user.email}</TableCell>
-                                <TableCell>{t(`roles.${user.role.name}`)}</TableCell>
-                                <TableCell>{user.department?.name ?? ""}</TableCell>
-                                <TableCell>{user.position.name}</TableCell>
-                                <TableCell>
+                                <TableCell
+                                    data-label={t("users.columns.name")}
+                                    className="font-medium"
+                                >
+                                    {user.name}
+                                </TableCell>
+                                <TableCell data-label={t("users.columns.email")}>
+                                    {user.email}
+                                </TableCell>
+                                <TableCell data-label={t("users.columns.role")}>
+                                    {t(`roles.${user.role.name}`)}
+                                </TableCell>
+                                <TableCell data-label={t("users.columns.department")}>
+                                    {user.department?.name ?? ""}
+                                </TableCell>
+                                <TableCell data-label={t("users.columns.position")}>
+                                    {user.position.name}
+                                </TableCell>
+                                <TableCell data-label={t("users.columns.status")}>
                                     <Badge
                                         variant="secondary"
                                         className={

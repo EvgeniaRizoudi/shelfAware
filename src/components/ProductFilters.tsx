@@ -26,7 +26,7 @@ export function ProductFilters({
         .sort((a, b) => a.label.localeCompare(b.label, i18n.language));
 
     return (
-        <div className="grid gap-x-4 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-x-4 sm:grid-cols-2">
             <MultiSelectField
                 label={t("storageAreas.category")}
                 id="product-category"

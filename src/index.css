@@ -173,3 +173,46 @@
         @apply font-sans;
     }
 }
+
+/* phones: every row of a .table-cards table is a card, each value next to its column title */
+@media (width < 48rem) {
+    .table-cards,
+    .table-cards tbody,
+    .table-cards tr {
+        display: block;
+    }
+    .table-cards thead {
+        display: none;
+    }
+    .table-cards tbody tr {
+        margin-bottom: 0.75rem;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        background-color: var(--card);
+        padding: 0.5rem 0.75rem;
+    }
+    .table-cards td {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        padding: 0.25rem 0;
+        text-align: left;
+        white-space: normal;
+        overflow-wrap: anywhere;
+    }
+    .table-cards td[data-label]::before {
+        content: attr(data-label);
+        flex: 0 0 38%;
+        font-weight: 400;
+        color: var(--muted-foreground);
+    }
+    .table-cards td:not([data-label]) {
+        justify-content: flex-end;
+    }
+    .table-cards td[colspan] {
+        justify-content: center;
+    }
+    .table-cards td:not([data-label]):empty {
+        display: none;
+    }
+}

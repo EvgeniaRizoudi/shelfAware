@@ -1,5 +1,6 @@
 {
     "general": {
+        "selectAll": "Επιλογή όλων",
         "translation": {
             "el": "ΕΛ",
             "en": "EN"
@@ -163,6 +164,7 @@
         },
         "low": "Τελειώνει",
         "allProducts": "Όλα τα προϊόντα",
+        "sortBy": "Ταξινόμηση κατά",
         "allCategories": "Όλες οι κατηγορίες",
         "category": "Κατηγορία",
         "expired": "Έληξε"

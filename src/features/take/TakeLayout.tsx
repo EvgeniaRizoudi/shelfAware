@@ -91,7 +91,7 @@ export function TakeLayout() {
     const isReady = lines.length > 0 && lines.every((line) => !lineError(line));
 
     return (
-        <div className="grid items-start gap-6 lg:grid-cols-[1fr_22rem]">
+        <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
             <Outlet context={context} />
             <aside className="flex flex-col gap-2 rounded-lg border bg-card p-4 shadow-sm">
                 <h2 className="border-b border-dashed pb-2 text-base font-bold">
