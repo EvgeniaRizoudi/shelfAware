@@ -1,10 +1,10 @@
 import { useTranslation } from "react-i18next";
-import { X } from "lucide-react";
+import { Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ButtonGroup } from "@/components/ui/button-group";
 import { QuantityStepper } from "@/components/QuantityStepper";
 import { localizedName } from "@/features/storage-areas/localizedName";
-import { availableInUnit, lineError, type ReceiptLine } from "./receipt";
+import { availableInUnit, lineError, otherMeasure, type ReceiptLine } from "./receipt";
 
 type ReceiptLineRowProps = {
     line: ReceiptLine;
@@ -35,7 +35,7 @@ export function ReceiptLineRow({ line, onChange, onRemove }: ReceiptLineRowProps
                     onClick={onRemove}
                     aria-label={t("take.remove", { name })}
                 >
-                    <X />
+                    <Trash2 />
                 </Button>
             </div>
             <div className="flex items-center justify-between gap-2">
@@ -46,7 +46,12 @@ export function ReceiptLineRow({ line, onChange, onRemove }: ReceiptLineRowProps
                     error={!!error}
                     errorId={errorId}
                 />
-                {line.item.pieceWeight ? (
+                {line.measure === "packs" ? (
+                    <span className="text-sm font-semibold">
+                        {localizedName(line.item.purchaseUnit, i18n.language)}{" "}
+                        {line.item.packageQuantity.toLocaleString(i18n.language)} {line.item.unit}
+                    </span>
+                ) : line.item.pieceWeight ? (
                     <ButtonGroup>
                         {(["pieces", "unit"] as const).map((measure) => (
                             <Button
@@ -65,6 +70,18 @@ export function ReceiptLineRow({ line, onChange, onRemove }: ReceiptLineRowProps
                     <span className="min-w-8 text-sm font-semibold">{line.item.unit}</span>
                 )}
             </div>
+            <Button
+                type="button"
+                variant="link"
+                className="h-auto w-fit p-0 text-sm"
+                onClick={() =>
+                    line.measure === "packs"
+                        ? onChange({ measure: otherMeasure(line.item), amount: "" })
+                        : onChange({ measure: "packs", amount: "1" })
+                }
+            >
+                {line.measure === "packs" ? t("take.otherAmount") : t("take.wholePacks")}
+            </Button>
             {error && (
                 <p id={errorId} className="text-xs text-destructive">
                     {t(error, { amount: available })}
