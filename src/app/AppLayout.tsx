@@ -19,7 +19,7 @@ import { MessagesCircle } from "lucide-react";
 import { TranslationButtonGroup } from "@/components/TranslationButtonGroup";
 import { UserAccountButton } from "@/components/UserAccountButton";
 import { useCurrentUser } from "@/features/auth/useCurrentUser";
-import { hasRole, MANAGER_ROLES, USER_ADMIN_ROLES } from "@/lib/roles";
+import { hasRole, MANAGER_ROLES, ROLE, USER_ADMIN_ROLES } from "@/lib/roles";
 
 export function AppLayout() {
     const { data: currentUser } = useCurrentUser();
@@ -32,7 +32,12 @@ export function AppLayout() {
         { to: "/orders", label: "Orders", icon: ReceiptText },
         { to: "/notifications", label: "Notifications", icon: Bell },
         { to: "/messages", label: "Messages", icon: MessagesCircle },
-        { to: "/users", label: "Users", icon: Users, roles: USER_ADMIN_ROLES },
+        {
+            to: "/users",
+            label: currentUser?.role.name === ROLE.ADMIN ? "Users" : "Team",
+            icon: Users,
+            roles: USER_ADMIN_ROLES,
+        },
     ];
 
     // the sieve: keep an item if it has no `roles` (everyone), or the user has one of its roles

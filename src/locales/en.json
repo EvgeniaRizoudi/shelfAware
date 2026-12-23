@@ -127,6 +127,7 @@
     },
     "users": {
         "title": "Users",
+        "teamTitle": "Team",
         "add": "Add user",
         "search": "Search by name or email",
         "allRoles": "All roles",

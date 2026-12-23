@@ -1,5 +1,5 @@
 import type { CurrentUser } from "@/features/auth/authApi";
-import { needsDepartment, ROLE } from "@/lib/roles";
+import { managedDepartmentIds, needsDepartment, ROLE } from "@/lib/roles";
 import type { UserRow } from "./usersApi";
 
 export function canEditUser(me: CurrentUser | undefined, user: UserRow) {
@@ -8,8 +8,8 @@ export function canEditUser(me: CurrentUser | undefined, user: UserRow) {
     return (
         me.role.name === ROLE.MANAGER &&
         me.id !== user.id &&
-        me.department !== null &&
-        me.department.id === user.department?.id &&
+        !!user.department &&
+        managedDepartmentIds(me).includes(user.department.id) &&
         needsDepartment(user.role.name)
     );
 }

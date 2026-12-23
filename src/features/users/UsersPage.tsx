@@ -16,6 +16,7 @@ import {
 import { InputField } from "@/components/InputField";
 import { SelectField } from "@/components/SelectField";
 import { useCurrentUser } from "@/features/auth/useCurrentUser";
+import { ROLE } from "@/lib/roles";
 import { cn } from "@/lib/utils";
 import { fetchRoles } from "./register/registerApi";
 import { UserEditSheet } from "./UserEditSheet";
@@ -51,13 +52,17 @@ export function UsersPage() {
     return (
         <div className="flex flex-col gap-4">
             <div className="flex items-center justify-between gap-4">
-                <h1>{t("users.title")}</h1>
-                <Button asChild>
-                    <NavLink to="/users/register">
-                        <Plus />
-                        {t("users.add")}
-                    </NavLink>
-                </Button>
+                <h1>
+                    {t(currentUser?.role.name === ROLE.ADMIN ? "users.title" : "users.teamTitle")}
+                </h1>
+                {currentUser?.role.name === ROLE.ADMIN && (
+                    <Button asChild>
+                        <NavLink to="/users/register">
+                            <Plus />
+                            {t("users.add")}
+                        </NavLink>
+                    </Button>
+                )}
             </div>
             <div className="grid gap-x-4 sm:grid-cols-2 lg:max-w-2xl">
                 <InputField

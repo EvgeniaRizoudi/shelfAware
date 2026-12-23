@@ -20,7 +20,7 @@ import { AccountPage } from "../features/account/AccountPage";
 import { NotFoundPage } from "../features/not-found/NotFoundPage";
 import { ProtectedRoute } from "../components/ProtectedRoute";
 import { RequireRole } from "../components/RequireRole";
-import { MANAGER_ROLES, RECEIVER_ROLES, USER_ADMIN_ROLES } from "../lib/roles";
+import { MANAGER_ROLES, RECEIVER_ROLES, ROLE, USER_ADMIN_ROLES } from "../lib/roles";
 import { DeliveryPage } from "../features/deliveries/DeliveryPage";
 import { StorageAreasPage } from "../features/storage-areas/StorageAreasPage";
 import { StorageAreaPage } from "../features/storage-areas/StorageAreaPage";
@@ -47,10 +47,11 @@ export const router = createBrowserRouter([
                     },
                     {
                         element: <RequireRole roles={USER_ADMIN_ROLES} />,
-                        children: [
-                            { path: "users", element: <UsersPage /> },
-                            { path: "users/register", element: <RegisterPage /> },
-                        ],
+                        children: [{ path: "users", element: <UsersPage /> }],
+                    },
+                    {
+                        element: <RequireRole roles={[ROLE.ADMIN]} />,
+                        children: [{ path: "users/register", element: <RegisterPage /> }],
                     },
                     { path: "storage-areas", element: <StorageAreasPage /> },
                     { path: "storage-areas/:code", element: <StorageAreaPage /> },

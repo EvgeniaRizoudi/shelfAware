@@ -1,11 +1,6 @@
 import type { SelectOption } from "@/components/SelectField";
 import type { CurrentUser } from "@/features/auth/authApi";
-import {
-    needsDepartment,
-    ROLE,
-    TAVERN_DEPARTMENT_ID,
-    TAVERN_REGISTRAR_POSITIONS,
-} from "@/lib/roles";
+import { managedDepartmentIds, needsDepartment, ROLE } from "@/lib/roles";
 import type { Department, Position, Role } from "./registerApi";
 
 export function getRoleOptions(
@@ -27,11 +22,8 @@ export function getDepartmentOptions(
     const allowed =
         registrar?.role.name === ROLE.ADMIN
             ? departments
-            : departments.filter(
-                  (department) =>
-                      department.id === registrar?.department?.id ||
-                      (department.id === TAVERN_DEPARTMENT_ID &&
-                          TAVERN_REGISTRAR_POSITIONS.includes(registrar?.position.name ?? "")),
+            : departments.filter((department) =>
+                  managedDepartmentIds(registrar).includes(department.id),
               );
     return allowed.map((department) => ({ value: String(department.id), label: department.name }));
 }

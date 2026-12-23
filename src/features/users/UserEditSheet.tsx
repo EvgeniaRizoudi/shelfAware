@@ -122,9 +122,7 @@ export function UserEditSheet({ user, onClose }: UserEditSheetProps) {
     const activeMutation = useMutation({
         mutationFn: setUserActive,
         onSuccess: (updated) => {
-            toast.success(
-                t(updated.isActive ? "toasts.userActivated" : "toasts.userDeactivated"),
-            );
+            toast.success(t(updated.isActive ? "toasts.userActivated" : "toasts.userDeactivated"));
             refreshUsers();
         },
     });
@@ -183,6 +181,7 @@ export function UserEditSheet({ user, onClose }: UserEditSheetProps) {
                         id="edit-name"
                         type="text"
                         {...register("name")}
+                        disabled={isManager}
                         error={errors.name?.message && t(errors.name.message)}
                     />
                     <InputField
@@ -190,6 +189,7 @@ export function UserEditSheet({ user, onClose }: UserEditSheetProps) {
                         id="edit-email"
                         type="email"
                         {...register("email")}
+                        disabled={isManager}
                         error={errors.email?.message && t(errors.email.message)}
                     />
                     <Controller
@@ -203,6 +203,7 @@ export function UserEditSheet({ user, onClose }: UserEditSheetProps) {
                                 onValueChange={onRoleChange}
                                 options={roleOptions}
                                 placeholder={placeholder}
+                                disabled={isManager}
                                 error={errors.roleId?.message && t(errors.roleId.message)}
                             />
                         )}
@@ -219,9 +220,10 @@ export function UserEditSheet({ user, onClose }: UserEditSheetProps) {
                                     onValueChange={onDepartmentChange}
                                     options={departmentOptions}
                                     placeholder={placeholder}
-                                    disabled={isManager}
+                                    disabled={isManager && departmentOptions.length < 2}
                                     error={
-                                        errors.departmentId?.message && t(errors.departmentId.message)
+                                        errors.departmentId?.message &&
+                                        t(errors.departmentId.message)
                                     }
                                 />
                             )}

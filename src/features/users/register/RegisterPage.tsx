@@ -5,7 +5,7 @@ import { InputField } from "@/components/InputField";
 import { PasswordStrengthMeter } from "@/components/PasswordStrengthMeter";
 import { SelectField } from "@/components/SelectField";
 import { emailField, newPasswordField, PASSWORD_MIN_LENGTH, requiredField } from "@/lib/validation";
-import { needsDepartment, ROLE } from "@/lib/roles";
+import { needsDepartment } from "@/lib/roles";
 import { z } from "zod";
 import axios from "axios";
 import { toast } from "sonner";
@@ -54,8 +54,6 @@ export function RegisterPage() {
     const chooseDepartmentHint = t("auth.register.chooseDepartmentFirst");
     const newPasswordLabel = t("auth.register.password");
     const submitButtonLabel = t("auth.register.submit");
-    const isManager = currentUser?.role.name === ROLE.MANAGER;
-    const managerDepartmentId = isManager ? String(currentUser?.department?.id ?? "") : "";
 
     const {
         register,
@@ -67,7 +65,7 @@ export function RegisterPage() {
     } = useForm<registerValues>({
         resolver: zodResolver(registerSchema),
         mode: "onTouched",
-        defaultValues: { roleId: "", departmentId: managerDepartmentId, positionId: "" },
+        defaultValues: { roleId: "", departmentId: "", positionId: "" },
     });
     const password = useWatch({ control, name: "password" }) ?? "";
     const roleId = useWatch({ control, name: "roleId" });
@@ -118,9 +116,8 @@ export function RegisterPage() {
           : undefined;
 
     function onRoleChange(value: string) {
-        const name = roles.find((role) => String(role.id) === value)?.name ?? "";
         setValue("roleId", value, { shouldValidate: true });
-        setValue("departmentId", needsDepartment(name) ? managerDepartmentId : "");
+        setValue("departmentId", "");
         setValue("positionId", "");
     }
 
@@ -192,7 +189,6 @@ export function RegisterPage() {
                             onValueChange={onDepartmentChange}
                             options={departmentOptions}
                             placeholder={placeholder}
-                            disabled={isManager}
                             error={errors.departmentId?.message && t(errors.departmentId.message)}
                         />
                     )}
