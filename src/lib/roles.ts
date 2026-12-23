@@ -22,3 +22,7 @@ export const MANAGER_ROLES: string[] = [ROLE.ADMIN, ROLE.STOREKEEPER, ROLE.MANAG
 export const USER_ADMIN_ROLES: string[] = [ROLE.ADMIN, ROLE.MANAGER];
 
 export const RECEIVER_ROLES: string[] = [ROLE.ADMIN, ROLE.STOREKEEPER];
+
+// Chefs also register Tavern staff, who work for the main kitchen
+export const TAVERN_DEPARTMENT_ID = 4;
+export const TAVERN_REGISTRAR_POSITIONS: string[] = ["Chef", "Sous Chef"];
