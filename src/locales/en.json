@@ -323,5 +323,15 @@
     "scroll": {
         "top": "Scroll to top",
         "bottom": "Scroll to bottom"
+    },
+    "runningLow": {
+        "flag": "Running low",
+        "flagged": "Flagged"
+    },
+    "notifications": {
+        "title": "Notifications",
+        "empty": "No notifications yet",
+        "today": "Today",
+        "runningLow": "{{name}} is running low"
     }
 }

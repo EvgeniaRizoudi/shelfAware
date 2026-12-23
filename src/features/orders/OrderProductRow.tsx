@@ -1,7 +1,9 @@
 import { useTranslation } from "react-i18next";
+import { Flag } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Checkbox } from "@/components/ui/checkbox";
 import { QuantityStepper } from "@/components/QuantityStepper";
+import { useRunningLowCodes } from "@/features/running-low/useRunningLowCodes";
 import { localizedName } from "@/features/storage-areas/localizedName";
 import { isWholeQuantity, type CartLine } from "./cart";
 import type { OrderItem } from "./ordersApi";
@@ -20,6 +22,7 @@ export function OrderProductRow({ item, line, onPick, onChange }: OrderProductRo
     const quantity = line?.quantity ?? String(item.quantity);
     const isInvalid = checked && !isWholeQuantity(quantity);
     const id = `order-line-${item.code}`;
+    const { data: flagged } = useRunningLowCodes();
 
     return (
         <li className="flex flex-wrap items-center gap-3 border-b border-dashed px-1 py-3">
@@ -43,6 +46,12 @@ export function OrderProductRow({ item, line, onPick, onChange }: OrderProductRo
             {item.isLow && (
                 <Badge className="h-6 bg-warning px-2.5 text-sm font-semibold text-warning-foreground">
                     {t("storageAreas.low")}
+                </Badge>
+            )}
+            {flagged?.includes(item.code) && (
+                <Badge variant="outline" className="h-6 px-2.5 text-sm font-semibold">
+                    <Flag />
+                    {t("runningLow.flagged")}
                 </Badge>
             )}
             <QuantityStepper

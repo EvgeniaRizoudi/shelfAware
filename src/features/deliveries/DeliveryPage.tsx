@@ -101,6 +101,7 @@ export function DeliveryPage() {
             toast.success(t("deliveries.saved"));
             queryClient.invalidateQueries({ queryKey: ["orders"] });
             queryClient.invalidateQueries({ queryKey: ["storage-areas"] });
+            queryClient.invalidateQueries({ queryKey: ["running-low"] });
             navigate(back);
         },
         onError: () => toast.error(t("deliveries.notSaved")),

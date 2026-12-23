@@ -9,6 +9,7 @@ import { ButtonGroup } from "@/components/ui/button-group";
 import { Table, TableBody, TableCell, TableHeader, TableRow } from "@/components/ui/table";
 import { InputField } from "@/components/InputField";
 import { MultiSelectField } from "@/components/MultiSelectField";
+import { RunningLowButton } from "@/components/RunningLowButton";
 import { SelectField } from "@/components/SelectField";
 import { SortableTableHead } from "@/components/SortableTableHead";
 import { getAreaStyle } from "./areaStyles";
@@ -226,7 +227,13 @@ export function StorageAreaPage() {
                                     data-label={t("storageAreas.columns.product")}
                                     className="font-medium"
                                 >
-                                    {localizedName(item, i18n.language)}
+                                    <div className="flex flex-col items-start gap-2">
+                                        {localizedName(item, i18n.language)}
+                                        <RunningLowButton
+                                            code={item.code}
+                                            name={localizedName(item, i18n.language)}
+                                        />
+                                    </div>
                                 </TableCell>
                                 <TableCell data-label={t("storageAreas.category")} className="px-6">
                                     <Badge

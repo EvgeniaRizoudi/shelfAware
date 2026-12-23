@@ -3,6 +3,7 @@ import { Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ButtonGroup } from "@/components/ui/button-group";
 import { QuantityStepper } from "@/components/QuantityStepper";
+import { RunningLowButton } from "@/components/RunningLowButton";
 import { localizedName } from "@/features/storage-areas/localizedName";
 import { availableInUnit, lineError, otherMeasure, type ReceiptLine } from "./receipt";
 
@@ -82,6 +83,7 @@ export function ReceiptLineRow({ line, onChange, onRemove }: ReceiptLineRowProps
             >
                 {line.measure === "packs" ? t("take.otherAmount") : t("take.wholePacks")}
             </Button>
+            <RunningLowButton code={line.item.code} name={name} />
             {error && (
                 <p id={errorId} className="text-xs text-destructive">
                     {t(error, { amount: available })}
