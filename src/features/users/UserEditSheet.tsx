@@ -167,7 +167,9 @@ export function UserEditSheet({ user, onClose }: UserEditSheetProps) {
         <Sheet open={!!user} onOpenChange={(open) => !open && onClose()}>
             <SheetContent>
                 <SheetHeader>
-                    <SheetTitle className="font-bold">{t("users.edit.title")}</SheetTitle>
+                    <SheetTitle className="font-sans text-lg font-bold">
+                        {t("users.edit.title")}
+                    </SheetTitle>
                     <SheetDescription>{user?.email}</SheetDescription>
                 </SheetHeader>
                 <form
